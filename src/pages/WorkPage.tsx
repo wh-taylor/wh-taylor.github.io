@@ -1,126 +1,184 @@
-import { ProjectEntry } from "./WorkEntry";
-import { useEffect, useState } from "react";
-import { Structure } from "./WorkPost";
-import { getFrontmatter } from "../compiler/compiler";
+import { JSX, ReactNode, useRef } from "react";
+import { Link } from "react-router";
+import { ContentSizedImage } from "../components/ContentSizedImage";
+import { cv, cvImages } from "../generated/siteContent";
 import "./WorkPage.css";
 
-interface PostMetadata {
-  title?: string;
-  content: string;
+interface WorkCardProps {
+  title: string;
+  dates: string;
+  details: string[];
+  bullets: string[];
+  link?: string;
+  titleLink?: string;
+  image?: string;
+  imageAlt?: string;
 }
 
-export function WorkPage() {
-  const [json, setJson] = useState<Structure | null>(null);
-  const [allTags, setAllTags] = useState<Set<string>>(new Set());
-  const [selectedTags, setSelectedTags] = useState<Set<string>>(new Set());
-  const [searchQuery, setSearchQuery] = useState<string>("");
-  const [postMetadata, setPostMetadata] = useState<Map<string, PostMetadata>>(new Map());
-
-  useEffect(() => {
-    fetch(`/structure.json`)
-      .then((res) => res.json())
-      .then(async (data: Structure) => {
-        setJson(data);
-
-        const tagSet = new Set<string>();
-        const metadata = new Map<string, PostMetadata>();
-        
-        for (const post of data.posts) {
-          try {
-            const res = await fetch(`/posts/${post}.md`);
-            if (res.ok) {
-              const markdown = await res.text();
-              const frontmatter = getFrontmatter(markdown);
-              
-              if (frontmatter.tags && Array.isArray(frontmatter.tags)) {
-                frontmatter.tags.forEach(tag => tagSet.add(tag));
-              }
-              
-              // Store metadata for search
-              metadata.set(post, {
-                title: frontmatter.title || post,
-                content: markdown.toLowerCase()
-              });
-            }
-          } catch (err) {
-            console.error(`Error fetching tags for ${post}:`, err);
-          }
-        }
-        setAllTags(tagSet);
-        setPostMetadata(metadata);
-      })
-      .catch((err) => console.error('Error getting structure JSON:', err))
-  }, []);
-
-  const toggleTag = (tag: string) => {
-    const newSelected = new Set(selectedTags);
-    if (newSelected.has(tag)) {
-      newSelected.delete(tag);
-    } else {
-      newSelected.add(tag);
-    }
-    setSelectedTags(newSelected);
-  };
-
-  const filteredPosts = json?.posts.filter((post) => {
-    const metadata = postMetadata.get(post);
-    if (!metadata) return false;
-    
-    // Filter by search query
-    const searchLower = searchQuery.toLowerCase();
-    const matchesSearch = !searchQuery || 
-      (metadata.title && metadata.title.toLowerCase().includes(searchLower)) ||
-      metadata.content.includes(searchLower);
-    
-    if (!matchesSearch) return false;
-    
-    // Filter by tags
-    if (selectedTags.size === 0) return true;
-    return true;
-  }) || [];
+export function WorkCardTitle({ title, link }: { title: string; link?: string }): JSX.Element {
+  if (!link) return <>{title}</>;
 
   return (
-    <div className="App-body">
-      <h1>Work</h1>
+    <a className="work-card-title-link" href={link} target="_blank" rel="noopener noreferrer">
+      {title}
+    </a>
+  );
+}
 
-      <div className="search-bar">
-        <input
-          type="text"
-          placeholder="Search..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="search-input"
-        />
+function formatBullet(bullet: string): ReactNode {
+  return bullet.split(/(\*\*.+?\*\*)/g).map((part, index) => {
+    if (part.startsWith("**") && part.endsWith("**")) {
+      return <strong key={index}>{part.slice(2, -2)}</strong>;
+    }
+    return part;
+  });
+}
+
+function WorkLink({ link, title }: { link: string; title: string }): JSX.Element {
+  const label = `Read more about ${title}`;
+  const className = "work-card-button";
+
+  if (link.startsWith("http://") || link.startsWith("https://")) {
+    return (
+      <a className={className} href={link} target="_blank" rel="noreferrer" aria-label={label}>
+        READ MORE
+      </a>
+    );
+  }
+
+  return <Link className={className} to={link} aria-label={label}>READ MORE</Link>;
+}
+
+function WorkCard({
+  title,
+  dates,
+  details,
+  bullets,
+  link,
+  titleLink,
+  image,
+  imageAlt,
+}: WorkCardProps): JSX.Element {
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  return (
+    <article className={`work-card${link ? " work-card--linked" : ""}`}>
+      <div className={`work-card-body${image ? " work-card-body--with-image" : ""}`}>
+        <div className="work-card-content" ref={contentRef}>
+          <div className="work-card-heading">
+            <h3><WorkCardTitle title={title} link={titleLink} /></h3>
+            <span className="work-card-date">{dates}</span>
+          </div>
+          {details.length > 0 && <p className="work-card-details">{details.join(" · ")}</p>}
+          <ul>
+            {bullets.map((bullet, index) => <li key={`${title}-${index}`}>{formatBullet(bullet)}</li>)}
+          </ul>
+        </div>
+        {image && (
+          <ContentSizedImage
+            src={image}
+            alt={imageAlt ?? `${title} image`}
+            className="work-card-image"
+            contentRef={contentRef}
+            heightInset={link ? 0 : undefined}
+            linkClassName={link ? undefined : "work-card-image-link--unlinked"}
+          />
+        )}
+      </div>
+      {link && (
+        <div className="work-card-footer">
+          <WorkLink link={link} title={title} />
+        </div>
+      )}
+    </article>
+  );
+}
+
+export function WorkPage(): JSX.Element {
+  const sections = [
+    { id: "research", label: "Research" },
+    { id: "projects", label: "Projects" },
+    { id: "experience", label: "Experience" },
+  ];
+
+  return (
+    <main className="work-page">
+      <div className="work-page-heading">
+        <h1>Work</h1>
+        <div className="work-toc" role="navigation" aria-label="Work sections">
+          {sections.map(({ id, label }) => (
+            <a
+              href={`#${id}`}
+              key={id}
+              onClick={(event) => {
+                event.preventDefault();
+                const section = document.getElementById(id);
+                if (section instanceof HTMLDetailsElement) section.open = true;
+                section?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+            >
+              {label}
+            </a>
+          ))}
+        </div>
       </div>
 
-      {allTags.size > 0 && (
-          <div className="filter-buttons">
-            {Array.from(allTags).sort().map((tag) => (
-              <button
-                key={tag}
-                className={`filter-btn ${selectedTags.has(tag) ? 'active' : ''}`}
-                onClick={() => toggleTag(tag)}
-              >
-                {tag.toUpperCase()}
-              </button>
-            ))}
-          </div>
-      )}
+      <details id="research" className="work-section" open>
+        <summary><h2>Research</h2></summary>
+        <div className="work-card-list">
+          {cv.research.flatMap((group) => group.positions.map((position) => (
+            <WorkCard
+              key={`${group.institution}-${position.title}`}
+              title={position.title}
+              dates={position.dates}
+              details={[group.institution, group.location, position.context ?? ""].filter(Boolean)}
+              bullets={position.bullets}
+              link={position.link}
+              titleLink={position.title_link}
+              image={position.image ? cvImages[position.image] : undefined}
+              imageAlt={position.image_alt}
+            />
+          )))}
+        </div>
+      </details>
 
-      {filteredPosts.length === 0 ? (
-        <div className="no-results">
-          No posts matched.
+      <details id="projects" className="work-section" open>
+        <summary><h2>Projects</h2></summary>
+        <div className="work-card-list">
+          {cv.projects.map((project) => (
+            <WorkCard
+              key={project.slug}
+              title={project.name}
+              dates={project.date}
+              details={[project.tagline, project.language]}
+              bullets={project.bullets}
+              link={project.link}
+              titleLink={project.title_link}
+              image={project.image ? cvImages[project.image] : undefined}
+              imageAlt={project.image_alt}
+            />
+          ))}
         </div>
-      ) : (
-        <div className="entry-list">
-          {filteredPosts.map((page, i) =>
-            <ProjectEntry
-              key={i}
-              index={i}
-              href={page}
-              selectedTags={selectedTags} />)}
+      </details>
+
+      <details id="experience" className="work-section" open>
+        <summary><h2>Experience</h2></summary>
+        <div className="work-card-list">
+          {cv.experience.flatMap((group) => group.positions.map((position) => (
+            <WorkCard
+              key={`${group.institution}-${position.title}`}
+              title={position.title}
+              dates={position.dates}
+              details={[group.institution, group.location]}
+              bullets={position.bullets}
+              link={position.link}
+              titleLink={position.title_link}
+              image={position.image ? cvImages[position.image] : undefined}
+              imageAlt={position.image_alt}
+            />
+          )))}
         </div>
-      )}
-    </div>
+      </details>
+    </main>
   );
 }

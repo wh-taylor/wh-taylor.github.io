@@ -12,15 +12,15 @@ html {
 }
 
 ::-webkit-scrollbar-track {
-  background: #fff; 
+  background: var(--surface);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #ccc; 
+  background: var(--border-color);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #ddd; 
+  background: var(--border-faint);
 }
 
 .App-body {
@@ -35,7 +35,7 @@ html {
   display: block;
   margin-left: calc(10px + 5vw);
   margin-bottom: 20px;
-  box-shadow: 3px 3px #555;
+  box-shadow: 3px 3px var(--shadow-color);
 }
 
 @media (max-width: 450px) {
@@ -71,6 +71,12 @@ html {
   line-height: 1.5;
 }
 
+.App-body li,
+.App-body details {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+  sans-serif;
+}
+
 .entry-list {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -94,7 +100,7 @@ h1 a.email {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
   font-weight: 200;
   text-decoration: none;
-  color: black;
+  color: var(--text-color);
 }
 
 Button.back-button {
@@ -104,7 +110,7 @@ Button.back-button {
   font-size: medium;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
   sans-serif;
-  background-color: #fff;
+  background-color: var(--surface);
   position: relative;
   border-radius: 5px;
   transition: 0.3s ease;
@@ -112,12 +118,16 @@ Button.back-button {
 }
 
 Button.back-button:hover {
-  background: #f5f5f5;
+  background: var(--surface-hover);
   transition: 0.3s ease;
 }
 
 .MJX-TEX {
   font-family: MJXZERO, MJXTEX;
+}
+
+.article mjx-container {
+  font-size: 1em !important;
 }
 
 p {
@@ -129,6 +139,11 @@ code {
   display: inline-block;
   padding: 2px;
   border-radius: 5px;
+}
+
+.inline-code {
+  font-size: 0.9em;
+  background-color: var(--inline-code-bg);
 }
 
 pre > code {
@@ -147,6 +162,97 @@ span.bold-italic {
 
 .article img {
   display: block;
+  max-width: min(100%, 400px);
+  max-height: 70vh;
+  object-fit: contain;
   margin-left: auto;
   margin-right: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  box-shadow: 3px 3px var(--shadow-color);
+}
+
+.article > h1:first-child {
+  text-align: center;
+}
+
+.article p.subtitle {
+  text-align: center;
+}
+
+.markdown-table-wrapper {
+  max-width: 100%;
+  margin: 20px 0;
+  overflow-x: auto;
+}
+
+.markdown-list,
+.markdown-bibliography ol {
+  margin: 0.75rem 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+  sans-serif;
+  font-weight: 300;
+  line-height: 1.5;
+}
+
+.markdown-list {
+  padding-left: 2rem;
+}
+
+.markdown-bibliography ol {
+  padding-left: 1.5rem;
+  list-style: none;
+}
+
+.markdown-reference-list li {
+  padding-left: 2.5rem;
+  text-indent: -2.5rem;
+}
+
+.markdown-reference-number {
+  display: inline-block;
+  width: 2.5rem;
+  white-space: nowrap;
+  text-indent: 0;
+}
+
+.markdown-list li + li {
+  margin-top: 0.25rem;
+}
+
+.markdown-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.markdown-table th,
+.markdown-table td {
+  padding: 8px 12px;
+  border: 1px solid var(--border-faint);
+  vertical-align: top;
+}
+
+.markdown-table th {
+  background-color: var(--surface-hover);
+  font-weight: 600;
+}
+
+.markdown-table tbody tr:nth-child(even) {
+  background-color: var(--surface-hover);
+}
+
+.markdown-citation {
+  font-size: 0.8em;
+}
+
+.markdown-citation a {
+  text-decoration: none;
+}
+
+.markdown-citation a:hover {
+  text-decoration: underline;
+}
+
+.markdown-bibliography li {
+  scroll-margin-top: 6rem;
 }

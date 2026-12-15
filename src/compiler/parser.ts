@@ -2,10 +2,13 @@ export type Text =
     | { type: "text", text: string }
     | { type: "link", text: Text[], src: string }
     | { type: "mathline", text: string }
+    | { type: "citation", number: string }
     | { type: "codeline", text: string }
     | { type: "it", text: string }
     | { type: "bb", text: string }
     | { type: "itbb", text: string };
+
+export type TableAlignment = "left" | "center" | "right" | null;
 
 export type Node =
     | { type: "h1", input: "text", text: Text[] }
@@ -18,6 +21,9 @@ export type Node =
     | { type: "p", input: "text", text: Text[] }
     | { type: "mathblock", input: "string", text: string }
     | { type: "codeblock", input: "string", lang: string | null, text: string }
+    | { type: "list", input: "list", ordered: boolean, start: number, items: Text[][] }
+    | { type: "table", input: "table", header: Text[][], alignments: TableAlignment[], rows: Text[][][] }
+    | { type: "bibliography", input: "bibliography", title: string, entries: { number: string, text: Text[] }[] }
     | { type: "img", input: "string", text: string, src: string };
 
 function minimum(numbers: number[]): number {
@@ -54,6 +60,16 @@ function parseText(text: string): Text[] | null {
         return thisText.concat(restText);
     } else if (min === leftbr) {
         let rest = text.slice(leftbr + 1);
+        const citationMatch = rest.match(/^\^(\d+)\]/);
+        if (citationMatch) {
+            let restText = parseText(rest.slice(citationMatch[0].length));
+            if (restText === null) return null;
+            return [
+                { type: "text", text: text.slice(0, leftbr) },
+                { type: "citation", number: citationMatch[1] },
+                ...restText,
+            ];
+        }
         let rightbr = rest.indexOf("]");
         if (rest[rightbr + 1] !== "(") return null;
         let rest2 = rest.slice(rightbr + 2);
@@ -128,6 +144,59 @@ function parseText(text: string): Text[] | null {
     return null;
 }
 
+function splitTableRow(line: string): string[] | null {
+    const trimmed = line.trim();
+    if (!trimmed.includes("|")) return null;
+
+    let row = trimmed;
+    if (row.startsWith("|")) row = row.slice(1);
+    if (row.endsWith("|") && row[row.length - 2] !== "\\") row = row.slice(0, -1);
+
+    const cells: string[] = [];
+    let cell = "";
+    for (let index = 0; index < row.length; index += 1) {
+        const character = row[index];
+        if (character === "|" && row[index - 1] !== "\\") {
+            cells.push(cell.trim());
+            cell = "";
+        } else if (character === "|" && row[index - 1] === "\\") {
+            cell = cell.slice(0, -1) + "|";
+        } else {
+            cell += character;
+        }
+    }
+    cells.push(cell.trim());
+    return cells;
+}
+
+function parseTableAlignmentRow(line: string): TableAlignment[] | null {
+    const cells = splitTableRow(line);
+    if (cells === null || cells.length === 0 || !cells.every((cell) => /^:?-{3,}:?$/.test(cell))) {
+        return null;
+    }
+
+    return cells.map((cell) => {
+        const startsWithColon = cell.startsWith(":");
+        const endsWithColon = cell.endsWith(":");
+        if (startsWithColon && endsWithColon) return "center";
+        if (startsWithColon) return "left";
+        if (endsWithColon) return "right";
+        return null;
+    });
+}
+
+function parseListMarker(line: string): { ordered: boolean, start: number, indent: number, content: string } | null {
+    const match = line.match(/^( {0,3})(?:([-+*])|(\d+)[.)])\s+(.+)$/);
+    if (!match) return null;
+
+    return {
+        ordered: match[3] !== undefined,
+        start: match[3] === undefined ? 1 : Number(match[3]),
+        indent: match[1].length,
+        content: match[4],
+    };
+}
+
 export function parseMarkdown(markdown: string): Node[] | null {
     markdown += "\n";
     let i = 0;
@@ -159,7 +228,109 @@ export function parseMarkdown(markdown: string): Node[] | null {
     while (i < markdown.length) {
         let feedLength = 6;
         let feed = markdown.slice(i, i+feedLength);
-        if (feed.startsWith("\n")) {
+        const lineEnd = markdown.indexOf("\n", i);
+        const currentLine = markdown.slice(i, lineEnd === -1 ? markdown.length : lineEnd);
+        const headerCells = splitTableRow(currentLine);
+        const separatorEnd = markdown.indexOf("\n", lineEnd + 1);
+        const separatorLine = markdown.slice(lineEnd + 1, separatorEnd === -1 ? markdown.length : separatorEnd);
+        const alignments = headerCells === null ? null : parseTableAlignmentRow(separatorLine);
+        const bibliographyHeading = currentLine.match(/^##\s+(Bibliography|References)\s*$/i);
+        const listMarker = parseListMarker(currentLine);
+
+        if (
+            headerCells !== null &&
+            alignments !== null &&
+            alignments.length === headerCells.length
+        ) {
+            const parseCells = (cells: string[]): Text[][] | null => {
+                const parsedCells: Text[][] = [];
+                for (const cell of cells) {
+                    const parsedCell = parseText(cell);
+                    if (parsedCell === null) return null;
+                    parsedCells.push(parsedCell);
+                }
+                return parsedCells;
+            };
+
+            const header = parseCells(headerCells);
+            if (header === null) return null;
+
+            const rows: Text[][][] = [];
+            i = separatorEnd + 1;
+            while (i < markdown.length) {
+                const rowEnd = markdown.indexOf("\n", i);
+                const rowLine = markdown.slice(i, rowEnd === -1 ? markdown.length : rowEnd);
+                const cells = splitTableRow(rowLine);
+                if (!rowLine.trim() || cells === null || cells.length !== headerCells.length) break;
+
+                const row = parseCells(cells);
+                if (row === null) return null;
+                rows.push(row);
+                i = rowEnd + 1;
+            }
+
+            const nextLineEnd = markdown.indexOf("\n", i);
+            if (i < markdown.length && nextLineEnd === i) i += 1;
+            nodes.push({ type: "table", input: "table", header, alignments, rows });
+        } else if (bibliographyHeading) {
+            const entries: { number: string, text: Text[] }[] = [];
+            i = lineEnd + 1;
+            if (markdown[i] === "\n") i += 1;
+
+            while (i < markdown.length) {
+                const entryEnd = markdown.indexOf("\n", i);
+                const entryLine = markdown.slice(i, entryEnd === -1 ? markdown.length : entryEnd);
+                const entryMatch = entryLine.match(/^\s*\[\^(\d+)\]:\s+(.+)$/)
+                    ?? entryLine.match(/^\s*(\d+)\.\s+(.+)$/);
+                if (!entryMatch) break;
+
+                const text = parseText(entryMatch[2]);
+                if (text === null) return null;
+                entries.push({ number: entryMatch[1], text });
+                i = entryEnd + 1;
+            }
+
+            const nextLineEnd = markdown.indexOf("\n", i);
+            if (i < markdown.length && nextLineEnd === i) i += 1;
+            nodes.push({
+                type: "bibliography",
+                input: "bibliography",
+                title: bibliographyHeading[1],
+                entries,
+            });
+        } else if (listMarker) {
+            const items: Text[][] = [];
+            const start = listMarker.start;
+            let listEnd = i;
+            while (listEnd < markdown.length) {
+                const itemEnd = markdown.indexOf("\n", listEnd);
+                const itemLine = markdown.slice(listEnd, itemEnd === -1 ? markdown.length : itemEnd);
+                const marker = parseListMarker(itemLine);
+                if (
+                    marker === null ||
+                    marker.ordered !== listMarker.ordered ||
+                    marker.indent !== listMarker.indent
+                ) {
+                    break;
+                }
+
+                const text = parseText(marker.content);
+                if (text === null) return null;
+                items.push(text);
+                listEnd = itemEnd + 1;
+            }
+
+            i = listEnd;
+            const nextLineEnd = markdown.indexOf("\n", i);
+            if (i < markdown.length && nextLineEnd === i) i += 1;
+            nodes.push({
+                type: "list",
+                input: "list",
+                ordered: listMarker.ordered,
+                start,
+                items,
+            });
+        } else if (feed.startsWith("\n")) {
             i += 1;
         } else if (check(feed, "######")) {
             let text = finishLine();

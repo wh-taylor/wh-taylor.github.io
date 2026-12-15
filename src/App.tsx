@@ -4,7 +4,6 @@ import { Outlet } from 'react-router';
 import { Header } from './Header';
 import './App.css';
 import './Header.css';
-import './pages/WorkEntry.css';
 import { MathJaxContext } from 'better-react-mathjax';
 
 export interface PageProps {
@@ -13,11 +12,12 @@ export interface PageProps {
 
 function App(): JSX.Element {
   const route = useLocation().pathname;
+  const headerClassName = route === "/" ? "App-header App-header--home" : "App-header";
 
   return (
     <MathJaxContext>
       <div className="App">
-        <header className="App-header">
+        <header className={headerClassName}>
           <Header route={route} />
         </header>
         <Outlet />

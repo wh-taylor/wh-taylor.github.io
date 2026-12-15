@@ -1,46 +1,52 @@
-# Getting Started with Create React App
+## Personal website
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+The Home page is generated from `content/cv.yaml`. It displays education, skills, and
+awards in the same order as the source file. Research, experience, and projects
+are shown as cards on the Work page.
 
-## Available Scripts
+Write the Home page's About Me section in `content/main.md`. It is rendered
+immediately below the banner and above Education.
 
-In the project directory, you can run:
+Work entries may include an optional `link` property pointing to a detail page
+in `content/work/` or an external page. A card displays its `READ MORE` button
+only when a link is configured. Work detail pages return to Work; they are kept
+separate from Blog posts. A local link such as `/work/gsp` uses
+`content/work/gsp.md`; external links must use HTTP or HTTPS.
 
-### `npm start`
+Set an optional `title_link` on a Work entry to link its title to an external
+HTTP(S) page, such as a GitHub Pages site. It opens in a new tab and only gains
+link styling on hover.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+Work entries and awards can include an optional `image` path relative to
+`src/images/` and an `image_alt` description. For example,
+`image: "knotml/knotml.png"` refers to `src/images/knotml/knotml.png`. The build
+bundles images referenced by entries in `content/cv.yaml` and displays them on
+their cards.
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+Blog posts are Markdown files in `content/posts/`; Work detail pages are
+Markdown files in `content/work/`. Either may begin with YAML frontmatter
+containing `date` and `tags`, followed by the Markdown content. For example:
 
-### `npm test`
+```markdown
+---
+date: "2026-12-14"
+tags: ["Research"]
+---
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+# Post title
 
-### `npm run build`
+Write the post here.
+```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+`npm start`, `npm test`, and `npm run build` generate the app's content module
+from the CV and posts before running. The source Markdown files are not copied
+into the deployed site's `public` directory.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Commands
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+- `npm start` starts the local development server.
+- `npm test -- --watchAll=false` runs the tests once.
+- `npm run build` creates the production site in `build/`.
 
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
-
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
+The GitHub Pages workflow deploys the production build when changes are pushed
+to `main`.

@@ -1,21 +1,61 @@
-import { JSX } from "react";
+import { JSX, useEffect, useState } from "react";
 import { Node, parseMarkdown, Text } from "./parser";
 import { MathJax } from "better-react-mathjax";
 
 import SyntaxHighlighter from 'react-syntax-highlighter';
-import { stackoverflowLight } from 'react-syntax-highlighter/dist/esm/styles/hljs';
+import { stackoverflowDark, stackoverflowLight } from 'react-syntax-highlighter/dist/esm/styles/hljs';
 import { extractFrontmatter, Frontmatter } from "./frontmatter";
+import { markdownImages } from "../generated/siteContent";
+
+const DARK_MODE_QUERY = "(prefers-color-scheme: dark)";
+
+function CodeBlock({ language, code }: { language: string; code: string }): JSX.Element {
+    const [isDarkMode, setIsDarkMode] = useState(
+        () => typeof window !== "undefined" && window.matchMedia?.(DARK_MODE_QUERY).matches === true,
+    );
+
+    useEffect(() => {
+        if (typeof window.matchMedia !== "function") return;
+
+        const mediaQuery = window.matchMedia(DARK_MODE_QUERY);
+        const updateColorScheme = (event: MediaQueryListEvent) => setIsDarkMode(event.matches);
+        mediaQuery.addEventListener("change", updateColorScheme);
+        return () => mediaQuery.removeEventListener("change", updateColorScheme);
+    }, []);
+
+    return (
+        <SyntaxHighlighter language={language} style={isDarkMode ? stackoverflowDark : stackoverflowLight}>
+            {code}
+        </SyntaxHighlighter>
+    );
+}
 
 function compileText(text: Text, key: number): JSX.Element | null {
     switch (text.type) {
         case "text":
             return <span key={key}>{text.text}</span>
         case "link":
-            return <a key={key} href={text.src}>{text.text.map((t) => compileText(t, key))}</a>
+            return <a key={key} href={text.src}>{text.text.map((t, index) => compileText(t, index))}</a>
         case "mathline":
             return <span key={key}>{`\\(${text.text}\\)`}</span>
+        case "citation": {
+            const targetId = `reference-${text.number}`;
+            return (
+                <sup key={key} className="markdown-citation">
+                    <a
+                        href={`#${targetId}`}
+                        onClick={(event) => {
+                            event.preventDefault();
+                            document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth" });
+                        }}
+                    >
+                        [{text.number}]
+                    </a>
+                </sup>
+            );
+        }
         case "codeline":
-            return <code key={key}>{text.text}</code>
+            return <code key={key} className="inline-code">{text.text}</code>
         case "it":
             return <em key={key}>{text.text}</em>
         case "bb":
@@ -28,6 +68,13 @@ function compileText(text: Text, key: number): JSX.Element | null {
 function compileTextArray(texts: Text[]): JSX.Element | null {
     let elements = texts.map(compileText);
     return <>{elements}</>;
+}
+
+function compileInlineContent(texts: Text[]): JSX.Element | null {
+    const content = compileTextArray(texts);
+    return texts.some((text) => text.type === "mathline")
+        ? <MathJax>{content}</MathJax>
+        : content;
 }
 
 function compileNode(node: Node, key: number): JSX.Element | null {
@@ -69,14 +116,78 @@ function compileNode(node: Node, key: number): JSX.Element | null {
                 {`\\[${node.text}\\]`}
             </MathJax>;
         case "codeblock":
-            // return <pre key={key} className={node.lang ? `language-${node.lang}` : ''}><code>
-            //     {node.text}
-            // </code></pre>;
-            return <SyntaxHighlighter language={node.lang ?? ""} style={stackoverflowLight}>
-                {node.text}
-            </SyntaxHighlighter>;
-        case "img":
-            return <img key={key} src={process.env.PUBLIC_URL + "/posts/images/" + node.src} alt={node.text} />
+            return <CodeBlock key={key} language={node.lang ?? ""} code={node.text} />;
+        case "list": {
+            const items = node.items.map((item, index) => (
+                <li key={index}>{compileInlineContent(item)}</li>
+            ));
+            return node.ordered
+                ? <ol key={key} className="markdown-list" start={node.start}>{items}</ol>
+                : <ul key={key} className="markdown-list">{items}</ul>;
+        }
+        case "table":
+            return (
+                <div key={key} className="markdown-table-wrapper">
+                    <table className="markdown-table">
+                        <thead>
+                            <tr>
+                                {node.header.map((cell, index) => {
+                                    const alignment = node.alignments[index];
+                                    return (
+                                        <th
+                                            key={index}
+                                            style={alignment ? { textAlign: alignment } : undefined}
+                                        >
+                                            {compileInlineContent(cell)}
+                                        </th>
+                                    );
+                                })}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {node.rows.map((row, rowIndex) => (
+                                <tr key={rowIndex}>
+                                    {row.map((cell, index) => {
+                                        const alignment = node.alignments[index];
+                                        return (
+                                            <td
+                                                key={index}
+                                                style={alignment ? { textAlign: alignment } : undefined}
+                                            >
+                                                {compileInlineContent(cell)}
+                                            </td>
+                                        );
+                                    })}
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            );
+        case "bibliography":
+            return (
+                <section key={key} className="markdown-bibliography">
+                    <h2>{node.title}</h2>
+                    <ol className="markdown-reference-list">
+                        {node.entries.map((entry) => (
+                            <li
+                                key={entry.number}
+                                id={`reference-${entry.number}`}
+                            >
+                                <span className="markdown-reference-number">[{entry.number}]</span>
+                                {" "}{compileInlineContent(entry.text)}
+                            </li>
+                        ))}
+                    </ol>
+                </section>
+            );
+        case "img": {
+            const src = markdownImages[node.src];
+            if (!src) {
+                throw new Error(`Markdown image "${node.src}" was not found in src/images.`);
+            }
+            return <img key={key} src={src} alt={node.text} />;
+        }
     }
 }
 
@@ -92,7 +203,11 @@ function compileNodeArray(nodes: Node[]) : JSX.Element | null {
 }
 
 function extractPlainText(texts: Text[]): string {
-    return texts.map(text => text.text).join('');
+    return texts.map((text) => {
+        if (text.type === "citation") return `[${text.number}]`;
+        if (text.type === "link") return extractPlainText(text.text);
+        return text.text;
+    }).join('');
 }
 
 export function compileMarkdown(markdown: string): JSX.Element | null {

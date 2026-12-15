@@ -4,9 +4,11 @@ import { createHashRouter, RouterProvider } from 'react-router';
 import './index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
-import { AboutPage } from './pages/AboutPage';
+import { HomePage } from './pages/HomePage';
 import { WorkPage } from './pages/WorkPage';
-import { Post } from './pages/WorkPost';
+import { WorkPost } from './pages/WorkPost';
+import { BlogPage } from './pages/BlogPage';
+import { BlogPost } from './pages/BlogPost';
 import { PageContainer } from './pages/PageContainer';
 import { ErrorPage } from './ErrorPage';
 
@@ -17,7 +19,7 @@ const router = createHashRouter([{
   children: [
     {
       path: "/",
-      element: <AboutPage />,
+      element: <HomePage />,
     },
     {
       path: "work",
@@ -29,7 +31,21 @@ const router = createHashRouter([{
         },
         {
           path: "/work/:id",
-          element: <Post />
+          element: <WorkPost />,
+        },
+      ]
+    },
+    {
+      path: "blog",
+      element: <PageContainer />,
+      children: [
+        {
+          path: "/blog",
+          element: <BlogPage />,
+        },
+        {
+          path: "/blog/:id",
+          element: <BlogPost />
         }
       ]
     }
