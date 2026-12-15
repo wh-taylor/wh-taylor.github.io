@@ -11,6 +11,7 @@ import { BlogPage } from './pages/BlogPage';
 import { BlogPost } from './pages/BlogPost';
 import { PageContainer } from './pages/PageContainer';
 import { ErrorPage } from './ErrorPage';
+import { CVPage } from './pages/CVPage';
 
 const router = createHashRouter([{
   path: "/",
@@ -48,6 +49,10 @@ const router = createHashRouter([{
           element: <BlogPost />
         }
       ]
+    },
+    {
+      path: "cv",
+      element: <CVPage />,
     }
   ]
 }]);

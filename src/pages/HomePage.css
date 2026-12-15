@@ -87,6 +87,34 @@
   margin: 48px 0 34px;
 }
 
+.cv-link {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 34px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--text-color);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-weight: 400;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.cv-link:hover,
+.cv-link:focus-visible {
+  background: var(--surface-hover);
+  color: var(--text-color);
+}
+
+.cv-link:focus-visible {
+  outline: 2px solid var(--border-strong);
+  outline-offset: 3px;
+}
+
 .cv-footer a {
   color: var(--text-strong);
   text-decoration: underline;

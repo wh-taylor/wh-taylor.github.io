@@ -32,7 +32,6 @@ export function BlogPage() {
   return (
     <main className="blog-page">
       <h1>Blog</h1>
-      <p className="subtitle">Notes, essays, and whatever else I want to write about.</p>
 
       <div className="search-bar">
         <input

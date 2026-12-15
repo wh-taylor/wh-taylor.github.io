@@ -25,8 +25,9 @@
   },
   "scripts": {
     "generate:content": "node scripts/generate-content.js",
-    "prestart": "npm run generate:content",
-    "prebuild": "npm run generate:content",
+    "generate:cv": "node scripts/generate-cv.js",
+    "prestart": "npm run generate:content && npm run generate:cv",
+    "prebuild": "npm run generate:content && npm run generate:cv",
     "pretest": "npm run generate:content",
     "start": "react-scripts start",
     "build": "react-scripts build",

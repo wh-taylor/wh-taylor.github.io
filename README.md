@@ -4,6 +4,23 @@ The Home page is generated from `content/cv.yaml`. It displays education, skills
 awards in the same order as the source file. Research, experience, and projects
 are shown as cards on the Work page.
 
+The Home page links to the CV page below the Awards section. The CV page and
+its downloadable PDF use the same `content/cv.yaml` data. The
+page is HTML styled to match the site; the PDF is generated using the LaTeX CV
+layout. Both are rebuilt when the site is built. PDF generation requires
+`pdflatex`, with `fullpage`, `titlesec`, `enumitem`, `hyperref`, `lastpage`,
+`fancyhdr`, and English `babel` installed. Restart the development server after
+editing CV data to regenerate the PDF.
+
+To explicitly update a local LaTeX source file as well as regenerate the PDF:
+
+```sh
+npm run generate:cv -- --sync-tex /absolute/path/to/cv.tex
+```
+
+This overwrites the specified file. Normal builds do not modify files outside the
+repository.
+
 Write the Home page's About Me section in `content/main.md`. It is rendered
 immediately below the banner and above Education.
 

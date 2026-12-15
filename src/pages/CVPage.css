@@ -1,0 +1,113 @@
+.resume-page {
+  width: min(calc(400px + 50vw), 80vw);
+  margin: 0 auto 60px;
+}
+
+.resume-actions {
+  margin-bottom: 20px;
+  font: 300 0.9rem -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.resume-actions a {
+  display: inline-block;
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  text-decoration: none;
+}
+
+.resume-actions a:hover {
+  background: var(--surface-hover);
+}
+
+.resume-actions a:focus-visible {
+  outline: 2px solid var(--border-strong);
+  outline-offset: 3px;
+}
+
+.resume-document {
+  color: var(--text-color);
+  font: 300 1rem/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+}
+
+.resume-document h1,
+.resume-document h2 {
+  font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+}
+
+.resume-document h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.resume-document h2 {
+  margin: 32px 0 18px;
+  padding: 0 4px 7px;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.resume-header {
+  margin-bottom: 24px;
+}
+
+.resume-document a {
+  color: var(--text-color);
+  text-decoration: none;
+}
+
+.resume-document a:hover,
+.resume-document a:focus-visible {
+  text-decoration: underline;
+}
+
+.resume-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+}
+
+.resume-row > :last-child {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.resume-row--italic {
+  font-style: italic;
+}
+
+.resume-group + .resume-group {
+  margin-top: 18px;
+}
+
+.resume-entry {
+  margin-top: 6px;
+}
+
+.resume-document ul {
+  margin: 8px 0 12px;
+  padding-left: 1.8em;
+}
+
+.resume-document li + li {
+  margin-top: 4px;
+}
+
+.resume-document .resume-skills {
+  list-style: none;
+  padding-left: 1.2em;
+}
+
+@media (max-width: 600px) {
+  .resume-row {
+    flex-wrap: wrap;
+    gap: 0 1em;
+  }
+
+  .resume-row > :last-child {
+    text-align: left;
+  }
+}

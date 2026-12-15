@@ -1,4 +1,5 @@
 import { JSX, useRef } from "react";
+import { Link } from "react-router";
 import { compileMarkdown } from "../compiler/compiler";
 import { ContentSizedImage } from "../components/ContentSizedImage";
 import banner from "../images/banner.jpeg";
@@ -147,6 +148,8 @@ export function HomePage(): JSX.Element {
           ))}
         </ul>
       </section>
+
+      <Link to="/cv" className="cv-link">VIEW CV</Link>
 
       <footer className="cv-footer">
         <span>Maintained by Hayden Taylor</span>
