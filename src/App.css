@@ -29,6 +29,15 @@ html {
   animation: fadeIn 0.5s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
 }
 
+.page-container--static {
+  animation: none;
+}
+
+.work-post,
+.blog-post {
+  animation: fadeIn 0.5s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+}
+
 /* Prevent the entrance animation from shifting restored list positions. */
 .work-page,
 .blog-page {

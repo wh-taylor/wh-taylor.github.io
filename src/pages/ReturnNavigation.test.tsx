@@ -5,6 +5,7 @@ import { BlogPost } from "./BlogPost";
 import { WorkPage } from "./WorkPage";
 import { WorkPost } from "./WorkPost";
 import { HomePage } from "./HomePage";
+import { PageContainer } from "./PageContainer";
 
 jest.mock("react-syntax-highlighter", () => () => null);
 jest.mock("react-syntax-highlighter/dist/esm/styles/hljs", () => ({
@@ -36,10 +37,14 @@ function createRouter(initialEntry: string) {
     element: <><Outlet /><ScrollRestoration /></>,
     children: [
       { index: true, element: <HomePage /> },
-      { path: "work", element: <WorkPage /> },
-      { path: "work/:id", element: <WorkPost /> },
-      { path: "blog", element: <BlogPage /> },
-      { path: "blog/:id", element: <BlogPost /> },
+      { path: "work", element: <PageContainer />, children: [
+        { index: true, element: <WorkPage /> },
+        { path: ":id", element: <WorkPost /> },
+      ] },
+      { path: "blog", element: <PageContainer />, children: [
+        { index: true, element: <BlogPage /> },
+        { path: ":id", element: <BlogPost /> },
+      ] },
     ],
   }], { initialEntries: [initialEntry] });
 }
@@ -56,6 +61,8 @@ test.each([
   const router = createRouter(path);
   try {
     render(<RouterProvider router={router} />);
+    const listContainer = screen.getByRole("link", { name: cardLink }).closest(".App-body");
+    expect(listContainer).not.toHaveClass("page-container--static");
     if (path === "/blog") {
       fireEvent.change(screen.getByRole("searchbox", { name: "Search posts" }), { target: { value: "Content" } });
     } else {
@@ -70,10 +77,13 @@ test.each([
     fireEvent.click(screen.getByRole("link", { name: cardLink }));
     await screen.findByRole("heading", { name: detail });
     expect(scrollTo).toHaveBeenLastCalledWith(0, 0);
+    expect(screen.getByRole("heading", { name: detail }).closest(".App-body")).toBe(listContainer);
+    expect(listContainer).toHaveClass("page-container--static");
 
     fireEvent.click(screen.getByRole("link", { name: back }));
     await waitFor(() => expect(router.state.location.pathname).toBe(path));
     expect(scrollTo).toHaveBeenLastCalledWith(0, 420);
+    expect(listContainer).toHaveClass("page-container--static");
     if (path === "/blog") {
       expect(screen.getByRole("searchbox", { name: "Search posts" })).toHaveValue("Content");
     } else {
@@ -98,6 +108,8 @@ test("returning from featured work restores the Home position", async () => {
     setScrollY(420);
     fireEvent.click(screen.getByRole("link", { name: "Work fixture" }));
     await screen.findByRole("heading", { name: "Work detail" });
+    expect(screen.getByRole("heading", { name: "Work detail" }).closest(".App-body"))
+      .toHaveClass("page-container--static");
     fireEvent.click(screen.getByRole("link", { name: "← HOME" }));
     await waitFor(() => expect(router.state.location.pathname).toBe("/"));
     expect(scrollTo).toHaveBeenLastCalledWith(0, 420);
