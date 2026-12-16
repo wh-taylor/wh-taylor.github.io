@@ -29,7 +29,6 @@ export interface CVData {
       dates: string;
       related_project?: string;
       link?: string;
-      title_link?: string;
       image?: string;
       image_alt?: string;
       bullets: string[];
@@ -42,7 +41,6 @@ export interface CVData {
       title: string;
       dates: string;
       link?: string;
-      title_link?: string;
       image?: string;
       image_alt?: string;
       bullets: string[];
@@ -55,7 +53,6 @@ export interface CVData {
     tagline: string;
     date: string;
     link?: string;
-    title_link?: string;
     image?: string;
     image_alt?: string;
     bullets: string[];

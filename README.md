@@ -31,24 +31,21 @@ repository.
 Write the Home page's About Me section in `content/main.md`. It is rendered
 immediately below the banner and above Research interests.
 
-Work entries may include an optional `link` property pointing to a detail page
-in `content/work/` or an external page. A card displays its `READ MORE` button
-only when a link is configured. Work detail pages return to the page they were
-opened from (Home or Work); they are kept separate from Blog posts. A local link such as `/work/gsp` uses
-`content/work/gsp.md`; external links must use HTTP or HTTPS.
-
-Set an optional `title_link` on a Work entry to link its title to an external
-HTTP(S) page, such as a GitHub Pages site. It opens in a new tab and only gains
-link styling on hover.
+Work entries may include an optional `link` pointing to a detail page in
+`content/work/` or an external HTTP(S) page. Linked Work and featured cards
+are clickable; entries without a link are not. A local link such as `/work/gsp`
+uses `content/work/gsp.md`, and detail pages return to the page they were
+opened from (Home or Work). External links open in a new tab. External project
+links also appear in the HTML and PDF CVs.
 
 Work entries and awards can include an optional `image` path relative to
 `src/images/` and an `image_alt` description. For example,
 `image: "knotml/knotml.png"` refers to `src/images/knotml/knotml.png`. The build
 bundles images referenced by entries in `content/cv.yaml` and displays them on
-their cards.
+their cards without linking the images separately.
 
 Blog posts are Markdown files in `content/posts/`; Work detail pages are
-Markdown files in `content/work/`. Either may begin with YAML frontmatter
+Markdown files in `content/work/`. Blog cards link to their posts. Either may begin with YAML frontmatter
 containing `date` and `tags`, followed by the Markdown content. For example:
 
 ```markdown

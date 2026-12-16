@@ -45,9 +45,9 @@ function createRouter(initialEntry: string) {
 }
 
 test.each([
-  ["/work", "Read more about Work fixture", "Work detail", "← WORK"],
-  ["/blog", "READ MORE", "Blog detail", "← BLOG"],
-])("returning from %s read more restores the list position", async (path, readMore, detail, back) => {
+  ["/work", "Work fixture", "Work detail", "← WORK"],
+  ["/blog", "Blog fixture", "Blog detail", "← BLOG"],
+])("returning from a %s card restores the list position", async (path, cardLink, detail, back) => {
   const originalScrollY = Object.getOwnPropertyDescriptor(window, "scrollY");
   const setScrollY = (value: number) => Object.defineProperty(window, "scrollY", { configurable: true, value });
   const scrollTo = jest.spyOn(window, "scrollTo").mockImplementation((x, y) => {
@@ -67,7 +67,7 @@ test.each([
       }
     }
     setScrollY(420);
-    fireEvent.click(screen.getByRole("link", { name: readMore }));
+    fireEvent.click(screen.getByRole("link", { name: cardLink }));
     await screen.findByRole("heading", { name: detail });
     expect(scrollTo).toHaveBeenLastCalledWith(0, 0);
 

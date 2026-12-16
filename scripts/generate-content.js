@@ -51,13 +51,13 @@ function validateWorkLinks(cv, workPosts) {
   const workSlugs = new Set(workPosts.map((post) => post.slug));
 
   for (const entry of entries) {
-    if (
-      entry.title_link !== undefined &&
-      (typeof entry.title_link !== "string" || !/^https?:\/\//i.test(entry.title_link))
-    ) {
-      throw new Error(`Title link for "${entry.title || entry.name}" must be an HTTP(S) URL.`);
+    if (entry.title_link !== undefined) {
+      throw new Error(`Replace title_link with link for "${entry.title || entry.name}".`);
     }
-    if (!entry.link) continue;
+    if (entry.link === undefined) continue;
+    if (typeof entry.link !== "string" || !entry.link) {
+      throw new Error(`Work link for "${entry.title || entry.name}" must be a non-empty string.`);
+    }
     if (/^https?:\/\//i.test(entry.link)) continue;
     if (!entry.link.startsWith("/work/")) {
       throw new Error(`Work link for "${entry.title || entry.name}" must point to /work/<slug> or an HTTP(S) URL.`);

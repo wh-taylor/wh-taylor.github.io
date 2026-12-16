@@ -18,5 +18,5 @@ test("keeps image proportions when the available width changes", () => {
   fireEvent.load(image);
 
   expect(image).toHaveStyle({ width: "160px", height: "auto" });
-  expect(image.closest("a")).toHaveAttribute("href", "/image.png");
+  expect(image.closest("a")).toBeNull();
 });

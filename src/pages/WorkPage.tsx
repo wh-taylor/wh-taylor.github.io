@@ -1,5 +1,6 @@
 import { JSX, ReactNode, useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router";
+import { useLocation } from "react-router";
+import { CardLink } from "../components/CardLink";
 import { ContentSizedImage } from "../components/ContentSizedImage";
 import { cv, cvImages } from "../generated/siteContent";
 import "./WorkPage.css";
@@ -13,19 +14,8 @@ interface WorkCardProps {
   details: string[];
   bullets: string[];
   link?: string;
-  titleLink?: string;
   image?: string;
   imageAlt?: string;
-}
-
-export function WorkCardTitle({ title, link }: { title: string; link?: string }): JSX.Element {
-  if (!link) return <>{title}</>;
-
-  return (
-    <a className="work-card-title-link" href={link} target="_blank" rel="noopener noreferrer">
-      {title}
-    </a>
-  );
 }
 
 function formatBullet(bullet: string): ReactNode {
@@ -37,39 +27,23 @@ function formatBullet(bullet: string): ReactNode {
   });
 }
 
-function WorkLink({ link, title }: { link: string; title: string }): JSX.Element {
-  const label = `Read more about ${title}`;
-  const className = "read-more";
-
-  if (link.startsWith("http://") || link.startsWith("https://")) {
-    return (
-      <a className={className} href={link} target="_blank" rel="noreferrer" aria-label={label}>
-        READ MORE
-      </a>
-    );
-  }
-
-  return <Link className={className} to={link} state={{ fromList: "/work" }} aria-label={label}>READ MORE</Link>;
-}
-
 function WorkCard({
   title,
   dates,
   details,
   bullets,
   link,
-  titleLink,
   image,
   imageAlt,
 }: WorkCardProps): JSX.Element {
   const contentRef = useRef<HTMLDivElement>(null);
 
   return (
-    <article className={`work-card${link ? " work-card--linked" : ""}`}>
+    <article className={`work-card${link ? " card-clickable" : ""}`}>
       <div className={`work-card-body${image ? " work-card-body--with-image" : ""}`}>
         <div className="work-card-content" ref={contentRef}>
           <div className="work-card-heading">
-            <h3><WorkCardTitle title={title} link={titleLink} /></h3>
+            <h3>{title}</h3>
             <span className="work-card-date">{dates}</span>
           </div>
           {details.length > 0 && <p className="work-card-details">{details.join(" · ")}</p>}
@@ -83,16 +57,10 @@ function WorkCard({
             alt={imageAlt ?? `${title} image`}
             className="work-card-image"
             contentRef={contentRef}
-            heightInset={link ? 0 : undefined}
-            linkClassName={link ? undefined : "work-card-image-link--unlinked"}
           />
         )}
       </div>
-      {link && (
-        <div className="work-card-footer">
-          <WorkLink link={link} title={title} />
-        </div>
-      )}
+      {link && <CardLink to={link} label={title} fromList="/work" />}
     </article>
   );
 }
@@ -152,7 +120,6 @@ export function WorkPage(): JSX.Element {
               details={[group.institution, group.location, position.context ?? ""].filter(Boolean)}
               bullets={position.bullets}
               link={position.link}
-              titleLink={position.title_link}
               image={position.image ? cvImages[position.image] : undefined}
               imageAlt={position.image_alt}
             />
@@ -171,7 +138,6 @@ export function WorkPage(): JSX.Element {
               details={[project.tagline, project.language]}
               bullets={project.bullets}
               link={project.link}
-              titleLink={project.title_link}
               image={project.image ? cvImages[project.image] : undefined}
               imageAlt={project.image_alt}
             />
@@ -190,7 +156,6 @@ export function WorkPage(): JSX.Element {
               details={[group.institution, group.location]}
               bullets={position.bullets}
               link={position.link}
-              titleLink={position.title_link}
               image={position.image ? cvImages[position.image] : undefined}
               imageAlt={position.image_alt}
             />

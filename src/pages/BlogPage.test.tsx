@@ -36,6 +36,8 @@ test("search filters the configured blog entries", () => {
   expect(screen.getByRole("heading", { name: "Blog" })).toBeInTheDocument();
   expect(screen.getByText("Example One")).toBeInTheDocument();
   expect(screen.getByText("Example Two")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Example One" })).toHaveAttribute("href", "/blog/example-one");
+  expect(screen.queryByText("READ MORE")).not.toBeInTheDocument();
 
   fireEvent.change(screen.getByRole("searchbox", { name: "Search posts" }), {
     target: { value: "searchable fixture phrase" },

@@ -1,5 +1,5 @@
 import { JSX } from "react";
-import { Link } from "react-router";
+import { CardLink } from "../components/CardLink";
 import { getFrontmatter, compileMarkdownPreview } from "../compiler/compiler";
 import { blogPosts } from "../generated/siteContent";
 
@@ -22,7 +22,7 @@ export function BlogEntry({ post, index }: BlogEntryProps): JSX.Element {
   const tags = frontmatter.tags ?? [];
 
   return (
-    <article className="blog-entry" style={{ animationDelay: `${0.1 * index}s` }}>
+    <article className="blog-entry card-clickable" style={{ animationDelay: `${0.1 * index}s` }}>
       {compileMarkdownPreview(post.markdown)}
       {post.date && <div className="date">{formatDate(post.date)}</div>}
       {tags.length > 0 && (
@@ -32,7 +32,7 @@ export function BlogEntry({ post, index }: BlogEntryProps): JSX.Element {
           ))}
         </div>
       )}
-      <Link className="read-more" to={`/blog/${post.slug}`} state={{ fromList: "/blog" }}>READ MORE</Link>
+      <CardLink to={`/blog/${post.slug}`} label={post.title} fromList="/blog" />
     </article>
   );
 }

@@ -12,7 +12,6 @@ jest.mock("../generated/siteContent", () => ({
         context: "Example context",
         dates: "2025",
         link: "/work/example-research",
-        title_link: "https://example.github.io/research",
         image: "example.png",
         image_alt: "Example research image",
         bullets: ["Example research description"],
@@ -24,7 +23,7 @@ jest.mock("../generated/siteContent", () => ({
       language: "Example language",
       tagline: "Example tagline",
       date: "2025",
-      title_link: "https://example.github.io/project",
+      link: "https://example.github.io/project",
       bullets: ["Example project description"],
     }],
     experience: [{
@@ -40,7 +39,7 @@ jest.mock("../generated/siteContent", () => ({
   cvImages: { "example.png": "/example.png" },
 }));
 
-test("renders configured Work titles, images, and detail links", () => {
+test("renders clickable Work cards only for configured links", () => {
   render(
     <MemoryRouter>
       <WorkPage />
@@ -56,21 +55,20 @@ test("renders configured Work titles, images, and detail links", () => {
   const researchCard = screen.getByRole("heading", { name: "Example Research" }).closest("article");
   expect(researchCard).not.toBeNull();
   if (researchCard) {
-    const imageLink = within(researchCard).getByRole("link", { name: "Example research image" });
-    expect(imageLink).toHaveAttribute("href", "/example.png");
-    expect(imageLink).toHaveAttribute("target", "_blank");
-    expect(within(researchCard).getByRole("link", {
-      name: "Read more about Example Research",
-    })).toHaveAttribute("href", "/work/example-research");
+    const image = within(researchCard).getByRole("img", { name: "Example research image" });
+    expect(image.closest("a")).toBeNull();
+    expect(within(researchCard).getByRole("link", { name: "Example Research" }))
+      .toHaveAttribute("href", "/work/example-research");
+    expect(within(researchCard).getAllByRole("link")).toHaveLength(1);
   }
 
-  expect(screen.getByRole("heading", { name: "Example Project" }).querySelector("a"))
+  expect(screen.getByRole("link", { name: "Example Project" }))
     .toHaveAttribute("href", "https://example.github.io/project");
+  expect(screen.getByRole("link", { name: "Example Project" })).toHaveAttribute("target", "_blank");
   const experienceCard = screen.getByRole("heading", { name: "Example Role" }).closest("article");
   expect(experienceCard).not.toBeNull();
   if (experienceCard) {
-    expect(within(experienceCard).queryByRole("link", { name: /Read more about/ }))
-      .not.toBeInTheDocument();
+    expect(within(experienceCard).queryByRole("link")).not.toBeInTheDocument();
   }
 });
 

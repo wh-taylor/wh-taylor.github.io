@@ -98,12 +98,7 @@
   border-radius: 5px;
   box-shadow: 3px 3px var(--shadow-color);
   background: var(--surface);
-  padding: 22px 24px 0;
-}
-
-.work-card-body {
-  --content-image-height-inset: 22px;
-  padding-bottom: 0px;
+  padding: 22px 24px;
 }
 
 .work-card-body--with-image {
@@ -113,21 +108,8 @@
   gap: 16px;
 }
 
-.work-card-image-link--unlinked {
-  align-self: start;
-}
-
-.work-card--linked .work-card-body {
-  padding-bottom: 6px;
-}
-
 .work-card-content {
   min-width: 0;
-}
-
-.work-card-body--with-image > a {
-  min-width: 0;
-  max-width: 100%;
 }
 
 .work-card-image {
@@ -156,23 +138,6 @@
   font-size: 1.25rem;
 }
 
-.work-card-title-link {
-  color: inherit;
-  text-decoration: none;
-}
-
-.work-card-title-link:hover,
-.work-card-title-link:focus-visible {
-  color: var(--text-muted);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.work-card-title-link:focus-visible {
-  outline: 2px solid var(--border-strong);
-  outline-offset: 3px;
-}
-
 .work-card-date {
   color: var(--text-muted);
   font-size: 0.9rem;
@@ -187,11 +152,7 @@
 
 .work-card ul {
   padding-left: 22px;
-  margin: 12px 0 20px;
-}
-
-.work-card--linked ul {
-  margin-bottom: 6px;
+  margin: 12px 0 0;
 }
 
 .work-card li {
@@ -200,29 +161,13 @@
   font-weight: 300;
 }
 
-.work-card-footer {
-  margin: 0 -24px;
-  padding: 6px 12px 8px;
-}
-
-.work-card-footer::before {
-  display: block;
-  margin-bottom: 8px;
-  border-top: 1px solid var(--border-faint);
-  content: "";
-}
-
 @media (max-width: 800px) {
   .work-card-body--with-image {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .work-card-body--with-image > a {
+  .work-card-body--with-image > img {
     justify-self: center;
-  }
-
-  .work-card:not(.work-card--linked) .work-card-body--with-image {
-    padding-bottom: 22px;
   }
 }
 
@@ -248,19 +193,11 @@
   }
 
   .work-card {
-    padding: 18px 18px 0;
-  }
-
-  .work-card-body {
-    --content-image-height-inset: 18px;
+    padding: 18px;
   }
 
   .work-card-body--with-image {
     gap: 16px;
-  }
-
-  .work-card:not(.work-card--linked) .work-card-body--with-image {
-    padding-bottom: 18px;
   }
 
   .work-card-heading {
@@ -272,9 +209,6 @@
     margin-top: 4px;
   }
 
-  .work-card-footer {
-    margin: 0 -18px;
-  }
 }
 
 .work-post {

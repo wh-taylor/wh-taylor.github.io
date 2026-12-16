@@ -189,7 +189,7 @@ experience:
 projects:
   - name: "ComboLink"
     slug: "combolink"
-    title_link: "https://github.com/wh-taylor/combolink"
+    link: "https://github.com/wh-taylor/combolink"
     language: "Python"
     tagline: "Link diagram manipulation library"
     date: "July 2025"

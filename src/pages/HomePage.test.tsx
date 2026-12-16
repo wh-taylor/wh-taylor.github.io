@@ -27,7 +27,7 @@ jest.mock("../generated/siteContent", () => ({
       { title: "Unlinked Research", bullets: ["Other research"] },
     ] }],
     projects: [
-      { name: "Featured Project", title_link: "https://example.com/project", bullets: ["Example project"], image: "project.png" },
+      { name: "Featured Project", link: "https://example.com/project", bullets: ["Example project"], image: "project.png" },
       { name: "Imageless Project", link: "/work/imageless", bullets: ["Example project"] },
     ],
     skills: {},
@@ -54,12 +54,12 @@ test("shows a coursework preview and links to the full page", () => {
   expect(within(educationHeading).getByText("2025")).toBeVisible();
 });
 
-test("shows linked images for featured research and projects when present", () => {
+test("shows images without separate image links on featured cards", () => {
   render(<MemoryRouter><HomePage /></MemoryRouter>);
 
   const researchImage = screen.getByRole("img", { name: "Research photo" });
   expect(researchImage).toHaveAttribute("src", "/research.png");
-  expect(researchImage.closest("a")).toHaveAttribute("href", "/research.png");
+  expect(researchImage.closest("a")).toBeNull();
   expect(screen.getByRole("img", { name: "Featured Project image" })).toHaveAttribute("src", "/project.png");
   expect(screen.getByRole("heading", { name: "Imageless Project" }).closest("article")?.querySelector("img")).not.toBeInTheDocument();
 });
@@ -72,5 +72,5 @@ test("places linked work between interests and education", () => {
   expect(screen.getByRole("link", { name: "Featured Research" })).toHaveAttribute("href", "/work/example");
   expect(screen.getByRole("link", { name: "Featured Project" })).toHaveAttribute("href", "https://example.com/project");
   expect(screen.queryByText("Unlinked Research")).not.toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "WORK" })).toHaveAttribute("href", "/work");
+  expect(screen.getByRole("link", { name: "VIEW ALL WORK" })).toHaveAttribute("href", "/work");
 });

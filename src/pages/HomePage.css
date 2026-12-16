@@ -156,10 +156,6 @@
   font-size: 1.15rem;
 }
 
-.cv-featured-card h3 a {
-  color: var(--text-strong);
-}
-
 .cv-featured-card ul {
   margin-bottom: 0;
 }
@@ -170,7 +166,7 @@
   min-width: 0;
 }
 
-.cv-featured-card > a {
+.cv-featured-card > img {
   max-width: 100%;
   margin-left: auto;
   margin-right: auto;
@@ -328,7 +324,7 @@
   flex: 1 1 220px;
 }
 
-.cv-award-card > a {
+.cv-award-card > img {
   max-width: 100%;
   margin-left: auto;
   margin-right: auto;

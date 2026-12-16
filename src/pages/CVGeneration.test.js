@@ -24,3 +24,17 @@ test("separates CV headings and entries into distinct LaTeX paragraphs", () => {
   expect(source).toContain("\\end{resumeentry}\n\n\\begin{resumeentry}{Second role}");
   expect(source).toContain("\\heading{Project}{Language}\n\n\\begin{resumeentry}{Description}");
 });
+
+test("links external project URLs in the generated CV", () => {
+  const cv = {
+    profile: { name: "Example", emails: [], linkedin: "example", github: "example" },
+    education: [], skills: {}, awards: [], research: [], experience: [],
+    projects: [
+      { name: "External", link: "https://example.com/project", language: "JS", tagline: "", date: "", bullets: [] },
+      { name: "Internal", link: "/work/internal", language: "JS", tagline: "", date: "", bullets: [] },
+    ],
+  };
+  const source = renderCv(cv);
+  expect(source).toContain("\\href{https://example.com/project}{External}");
+  expect(source).toContain("\\heading{Internal}{JS}");
+});

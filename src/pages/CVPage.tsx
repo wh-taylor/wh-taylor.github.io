@@ -98,7 +98,7 @@ export function CVPage(): JSX.Element {
           <h2>Projects</h2>
           {cv.projects.map((project, index) => (
             <div className="resume-group" key={index}>
-              <Row left={<strong>{project.title_link ? <a href={project.title_link}>{project.name}</a> : project.name}</strong>} right={project.language} />
+              <Row left={<strong>{project.link && /^https?:\/\//i.test(project.link) ? <a href={project.link}>{project.name}</a> : project.name}</strong>} right={project.language} />
               <div className="resume-entry">
                 <Row italic left={project.tagline} right={project.date} />
                 <Bullets items={project.bullets} />

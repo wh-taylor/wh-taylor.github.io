@@ -127,7 +127,7 @@ function renderCv(cv) {
     "\\section{Experience}", groupSections(cv.experience),
     "\\section{Projects}",
     ...cv.projects.map((project) => [
-      `\\heading{${project.title_link ? `\\href{${tex(project.title_link)}}{${tex(project.name)}}` : tex(project.name)}}{${tex(project.language)}}`,
+      `\\heading{${project.link && /^https?:\/\//i.test(project.link) ? `\\href{${tex(project.link)}}{${tex(project.name)}}` : tex(project.name)}}{${tex(project.language)}}`,
       [
         `\\begin{resumeentry}{${tex(project.tagline)}}{${tex(project.date)}}`,
         bullets(project.bullets),

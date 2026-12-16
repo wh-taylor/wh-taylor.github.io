@@ -9,8 +9,6 @@ interface ContentSizedImageProps {
   className: string;
   contentRef: RefObject<HTMLDivElement | null>;
   maxWidth?: number;
-  heightInset?: number;
-  linkClassName?: string;
 }
 
 export function ContentSizedImage({
@@ -19,17 +17,12 @@ export function ContentSizedImage({
   className,
   contentRef,
   maxWidth = IMAGE_PREVIEW_MAX_WIDTH,
-  heightInset,
-  linkClassName,
 }: ContentSizedImageProps): JSX.Element {
-  const [contentMetrics, setContentMetrics] = useState<{ height: number; inset: number } | null>(null);
+  const [contentHeight, setContentHeight] = useState<number | null>(null);
   const [imageSize, setImageSize] = useState<{ width: number; height: number } | null>(null);
-  const maxImageHeight = contentMetrics === null
+  const maxImageHeight = contentHeight === null
     ? IMAGE_PREVIEW_MAX_HEIGHT
-    : Math.max(
-      0,
-      Math.min(IMAGE_PREVIEW_MAX_HEIGHT, contentMetrics.height - contentMetrics.inset),
-    );
+    : Math.min(IMAGE_PREVIEW_MAX_HEIGHT, contentHeight);
   let previewWidth: number | undefined;
 
   if (imageSize) {
@@ -54,13 +47,7 @@ export function ContentSizedImage({
     const updateContentHeight = () => {
       const height = content.getBoundingClientRect().height;
       if (height > 0) {
-        const styleInset = Number.parseFloat(
-          window.getComputedStyle(content).getPropertyValue("--content-image-height-inset"),
-        );
-        setContentMetrics({
-          height,
-          inset: heightInset ?? (Number.isFinite(styleInset) ? styleInset : 0),
-        });
+        setContentHeight(height);
       }
     };
 
@@ -73,23 +60,21 @@ export function ContentSizedImage({
     const observer = new ResizeObserver(updateContentHeight);
     observer.observe(content);
     return () => observer.disconnect();
-  }, [contentRef, heightInset]);
+  }, [contentRef]);
 
   return (
-    <a className={linkClassName} href={src} target="_blank" rel="noopener noreferrer">
-      <img
-        className={className}
-        src={src}
-        alt={alt}
-        loading="lazy"
-        style={previewStyle}
-        onLoad={(event) => {
-          const { naturalWidth, naturalHeight } = event.currentTarget;
-          if (naturalWidth > 0 && naturalHeight > 0) {
-            setImageSize({ width: naturalWidth, height: naturalHeight });
-          }
-        }}
-      />
-    </a>
+    <img
+      className={className}
+      src={src}
+      alt={alt}
+      loading="lazy"
+      style={previewStyle}
+      onLoad={(event) => {
+        const { naturalWidth, naturalHeight } = event.currentTarget;
+        if (naturalWidth > 0 && naturalHeight > 0) {
+          setImageSize({ width: naturalWidth, height: naturalHeight });
+        }
+      }}
+    />
   );
 }

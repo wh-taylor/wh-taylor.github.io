@@ -1,6 +1,7 @@
 import { JSX, useRef } from "react";
 import { Link } from "react-router";
 import { compileMarkdown } from "../compiler/compiler";
+import { CardLink } from "../components/CardLink";
 import { ContentSizedImage } from "../components/ContentSizedImage";
 import banner from "../images/banner.jpeg";
 import { cv, cvImages, homeMarkdown } from "../generated/siteContent";
@@ -30,15 +31,9 @@ function FeaturedWorkCard({ entry }: { entry: FeaturedWork }): JSX.Element {
   const contentRef = useRef<HTMLDivElement>(null);
 
   return (
-    <article className="cv-featured-card">
+    <article className="cv-featured-card card-clickable">
       <div className="cv-featured-content" ref={contentRef}>
-        <h3>
-          {/^https?:\/\//.test(entry.link) ? (
-            <a href={entry.link} target="_blank" rel="noopener noreferrer">{entry.title}</a>
-          ) : (
-            <Link to={entry.link} state={{ fromList: "/" }}>{entry.title}</Link>
-          )}
-        </h3>
+        <h3>{entry.title}</h3>
         {compileMarkdown(entry.bullets.slice(0, 2).map((bullet) => `- ${bullet}`).join("\n"))}
       </div>
       {entry.image && (
@@ -50,6 +45,7 @@ function FeaturedWorkCard({ entry }: { entry: FeaturedWork }): JSX.Element {
           maxWidth={160}
         />
       )}
+      <CardLink to={entry.link} label={entry.title} fromList="/" />
     </article>
   );
 }
@@ -84,7 +80,7 @@ export function HomePage(): JSX.Element {
   const researchInterests = Array.from(new Set(cv.education.flatMap((entry) => entry.research_interests ?? [])));
   const featuredWork = [
     ...cv.research.flatMap((group) => group.positions.flatMap((position) => {
-      const link = position.link ?? position.title_link;
+      const link = position.link;
       return link ? [{
         title: position.title,
         link,
@@ -94,7 +90,7 @@ export function HomePage(): JSX.Element {
       }] : [];
     })),
     ...cv.projects.flatMap((project) => {
-      const link = project.link ?? project.title_link;
+      const link = project.link;
       return link ? [{
         title: project.name,
         link,

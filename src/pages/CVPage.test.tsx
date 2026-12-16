@@ -14,7 +14,7 @@ jest.mock("../generated/siteContent", () => ({
       { title: "Example Research", context: "Example advisor", dates: "2025", bullets: ["**Notable** result"] },
     ] }],
     experience: [],
-    projects: [{ name: "Example Project", language: "Example Language", tagline: "Example description", date: "2025", bullets: ["Project work"] }],
+    projects: [{ name: "Example Project", language: "Example Language", tagline: "Example description", date: "2025", link: "https://example.com/project", bullets: ["Project work"] }],
   },
 }));
 
@@ -30,4 +30,5 @@ test("renders CV data and links to the generated PDF", () => {
   expect(within(document).getByText("Example Work").tagName).toBe("EM");
   expect(within(document).getByText(/Example Research/)).toHaveTextContent("Example Research (Example advisor)");
   expect(within(document).getByText(/Relevant Coursework/).closest("li")).toHaveTextContent("Example Course");
+  expect(within(document).getByRole("link", { name: "Example Project" })).toHaveAttribute("href", "https://example.com/project");
 });
