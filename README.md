@@ -1,74 +1,73 @@
-## Personal website
+# Hayden Taylor — Personal Website
 
-The Home page is generated from `content/cv.yaml`. It shows research interests,
-up to three linked research or project entries, education, skills, and awards.
-Featured work follows the source order, with research before projects. Research,
-experience, and projects are shown as cards on the Work page.
+**Live site: <https://wh-taylor.github.io>**
 
-The Home page links to a Coursework page with all courses and directed readings.
-Set each course's `name` and `code` under `education[].coursework` in
-`content/cv.yaml`; the existing `MATH` and `CISC` codes are placeholders for
-the full course numbers. The Home page previews the first four courses, while
-the HTML and PDF CVs continue to list all course names.
+This is my personal website: a place to see my research, projects, coursework,
+and writing in more depth than a one-page resume allows. It is meant to work as
+an interactive CV.
 
-The Home page links to the CV page below the Awards section. The CV page and
-its downloadable PDF use the same `content/cv.yaml` data. The
-page is HTML styled to match the site; the PDF is generated using the LaTeX CV
-layout. The optional `profile.website` URL appears in both CV headers. Both are
-rebuilt when the site is built. PDF generation requires
-`pdflatex`, with `fullpage`, `titlesec`, `enumitem`, `hyperref`, `lastpage`,
-`fancyhdr`, and English `babel` installed. Restart the development server after
-editing CV data to regenerate the PDF.
+## What you'll find
 
-To explicitly update a local LaTeX source file as well as regenerate the PDF:
+- **Home** — a short introduction, research interests, featured work, education,
+  skills, and awards.
+- **Work** — cards for my research, projects, and experience. Cards with more to
+  say open a dedicated page, and project cards link to the project itself.
+- **Coursework** — the courses I've taken and the directed readings I've done.
+- **Blog** — occasional write-ups, searchable by tag. Posts support math
+  equations, code samples, images, and citations.
+- **CV** — an HTML version of my CV that matches the site, plus a downloadable
+  PDF. Both are produced from the same data as the rest of the site, so they
+  never fall out of sync.
 
-```sh
-npm run generate:cv -- --sync-tex /absolute/path/to/cv.tex
-```
+The site also follows your system's light or dark mode and works on phones.
 
-This overwrites the specified file. Normal builds do not modify files outside the
-repository.
+## How it's built
 
-Write the Home page's About Me section in `content/main.md`. It is rendered
-immediately below the banner and above Research interests.
+Everything on the site comes from a single data file, `content/cv.yaml`, plus a
+handful of Markdown files. Updating a job, project, or award means editing that
+file; the Home page, Work page, HTML CV, and PDF CV all update together.
 
-Work entries may include an optional `link` pointing to a detail page in
-`content/work/` or an external HTTP(S) page. Linked Work and featured cards
-are clickable; entries without a link are not. A local link such as `/work/gsp`
-uses `content/work/gsp.md`, and detail pages return to the page they were
-opened from (Home or Work). External links open in a new tab. External project
-links also appear in the HTML and PDF CVs.
+The site is fully static (no server or database) and is deployed automatically
+to GitHub Pages whenever changes are pushed to `main`.
 
-Work entries and awards can include an optional `image` path relative to
-`src/images/` and an `image_alt` description. For example,
-`image: "knotml/knotml.png"` refers to `src/images/knotml/knotml.png`. The build
-bundles images referenced by entries in `content/cv.yaml` and displays them on
-their cards without linking the images separately.
+## Technical details
 
-Blog posts are Markdown files in `content/posts/`; Work detail pages are
-Markdown files in `content/work/`. Blog cards link to their posts. Either may begin with YAML frontmatter
-containing `date` and `tags`, followed by the Markdown content. For example:
+- React 19 and TypeScript (Create React App), with hash-based routing.
+- Build scripts in `scripts/` validate `content/cv.yaml` and turn it, along with
+  the Markdown in `content/`, into a generated content module. The PDF CV is
+  generated with LaTeX (`pdflatex`) from the same data.
+- Markdown is rendered by a custom compiler (`src/compiler/`) that adds math
+  (MathJax), syntax highlighting, citations, and YAML frontmatter.
+- Tests use Jest and React Testing Library.
 
-```markdown
----
-date: "2026-12-14"
-tags: ["Research"]
----
+### Editing content
 
-# Post title
+- `content/cv.yaml` — profile, education, coursework, research, projects,
+  experience, skills, and awards. Optional `link` fields make a card clickable:
+  a local path like `/work/gsp` opens `content/work/gsp.md`, and an `http(s)`
+  URL opens in a new tab. Optional `image` (relative to `src/images/`) and
+  `image_alt` add a picture to Work and award cards. `profile.website` appears
+  in the CV headers.
+- `content/main.md` — the Home page's About Me text.
+- `content/posts/` and `content/work/` — blog posts and Work detail pages,
+  optionally starting with YAML frontmatter:
 
-Write the post here.
-```
+  ```markdown
+  ---
+  date: "2026-12-14"
+  tags: ["Research"]
+  ---
 
-`npm start`, `npm test`, and `npm run build` generate the app's content module
-from the CV and posts before running. The source Markdown files are not copied
-into the deployed site's `public` directory.
+  # Post title
+  ```
 
-## Commands
+### Commands
 
-- `npm start` starts the local development server.
-- `npm test -- --watchAll=false` runs the tests once.
-- `npm run build` creates the production site in `build/`.
-
-The GitHub Pages workflow deploys the production build when changes are pushed
-to `main`.
+- `npm start` — local development server.
+- `npm test -- --watchAll=false` — run the tests once.
+- `npm run build` — production build in `build/`. Requires `pdflatex` with the
+  `fullpage`, `titlesec`, `enumitem`, `hyperref`, `lastpage`, `fancyhdr`, and
+  English `babel` packages for the PDF CV.
+- `npm run generate:cv -- --sync-tex /absolute/path/to/cv.tex` — also overwrite
+  a local LaTeX source file with the generated CV. Normal builds never modify
+  files outside the repository.

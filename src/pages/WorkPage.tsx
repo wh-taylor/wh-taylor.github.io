@@ -1,12 +1,8 @@
-import { JSX, ReactNode, useEffect, useRef, useState } from "react";
-import { useLocation } from "react-router";
+import { JSX, ReactNode, useRef } from "react";
 import { CardLink } from "../components/CardLink";
 import { ContentSizedImage } from "../components/ContentSizedImage";
 import { cv, cvImages } from "../generated/siteContent";
 import "./WorkPage.css";
-
-type SectionId = "research" | "projects" | "experience";
-const savedSections = new Map<string, Record<SectionId, boolean>>();
 
 interface WorkCardProps {
   title: string;
@@ -66,17 +62,6 @@ function WorkCard({
 }
 
 export function WorkPage(): JSX.Element {
-  const { key } = useLocation();
-  const [openSections, setOpenSections] = useState<Record<SectionId, boolean>>(
-    () => savedSections.get(key) ?? { research: true, projects: true, experience: true },
-  );
-  useEffect(() => {
-    savedSections.set(key, openSections);
-  }, [key, openSections]);
-
-  const saveSection = (id: SectionId, open: boolean) => {
-    setOpenSections((current) => current[id] === open ? current : { ...current, [id]: open });
-  };
   const sections = [
     { id: "research", label: "Research" },
     { id: "projects", label: "Projects" },
@@ -95,7 +80,6 @@ export function WorkPage(): JSX.Element {
               onClick={(event) => {
                 event.preventDefault();
                 const section = document.getElementById(id);
-                if (section instanceof HTMLDetailsElement) section.open = true;
                 const header = document.querySelector(".App-header");
                 if (section && header) {
                   section.style.scrollMarginTop = `${Math.max(0, header.getBoundingClientRect().bottom) + 16}px`;
@@ -109,8 +93,8 @@ export function WorkPage(): JSX.Element {
         </div>
       </div>
 
-      <details id="research" className="work-section" open={openSections.research} onToggle={(event) => saveSection("research", event.currentTarget.open)}>
-        <summary><h2>Research</h2></summary>
+      <section id="research" className="work-section">
+        <h2>Research</h2>
         <div className="work-card-list">
           {cv.research.flatMap((group) => group.positions.map((position) => (
             <WorkCard
@@ -125,10 +109,10 @@ export function WorkPage(): JSX.Element {
             />
           )))}
         </div>
-      </details>
+      </section>
 
-      <details id="projects" className="work-section" open={openSections.projects} onToggle={(event) => saveSection("projects", event.currentTarget.open)}>
-        <summary><h2>Projects</h2></summary>
+      <section id="projects" className="work-section">
+        <h2>Projects</h2>
         <div className="work-card-list">
           {cv.projects.map((project) => (
             <WorkCard
@@ -143,10 +127,10 @@ export function WorkPage(): JSX.Element {
             />
           ))}
         </div>
-      </details>
+      </section>
 
-      <details id="experience" className="work-section" open={openSections.experience} onToggle={(event) => saveSection("experience", event.currentTarget.open)}>
-        <summary><h2>Experience</h2></summary>
+      <section id="experience" className="work-section">
+        <h2>Experience</h2>
         <div className="work-card-list">
           {cv.experience.flatMap((group) => group.positions.map((position) => (
             <WorkCard
@@ -161,7 +145,7 @@ export function WorkPage(): JSX.Element {
             />
           )))}
         </div>
-      </details>
+      </section>
     </main>
   );
 }

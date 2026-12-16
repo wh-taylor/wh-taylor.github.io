@@ -19,6 +19,7 @@
   --active-text: #fff;
   --post-tag: #f8f8f8;
   --inline-code-bg: #f5f5f5;
+  --table-stripe: #fbfbfb;
   --markdown-link-hover: #2171b5;
 }
 
@@ -44,6 +45,7 @@
     --active-text: #111;
     --post-tag: #232323;
     --inline-code-bg: #2a2a2a;
+    --table-stripe: #232323;
     --markdown-link-hover: #85c9ff;
   }
 }

@@ -133,3 +133,11 @@ test("keeps characters after adjacent image, math, and code blocks", () => {
   expect(nodes?.[4]).toMatchObject({ lang: "yaml", text: "name: example" });
   expect(nodes?.[5]).toMatchObject({ text: [{ type: "text", text: "After code." }] });
 });
+
+test("supports multi-backtick inline code delimiters", () => {
+  const { container } = render(<>{compileMarkdown("A `` a`b `` and ``` x``y ``` and `plain` and stray ``` end")}</>);
+
+  expect(Array.from(container.querySelectorAll("code")).map((code) => code.textContent))
+    .toEqual(["a`b", "x``y", "plain"]);
+  expect(container).toHaveTextContent("stray ``` end");
+});

@@ -85,16 +85,31 @@ function parseText(text: string): Text[] | null {
         ]
         return thisText.concat(restText);
     } else if (min === backtick) {
-        let rest = text.slice(backtick + 1);
-        let backtick2 = rest.indexOf("`");
-        let rest2 = rest.slice(backtick2 + 1);
-        let restText = parseText(rest2);
+        const fence = text.slice(backtick).match(/^`+/)![0];
+        const afterFence = backtick + fence.length;
+        let closeIndex = -1;
+        for (const run of text.slice(afterFence).matchAll(/`+/g)) {
+            if (run[0].length === fence.length) {
+                closeIndex = afterFence + run.index!;
+                break;
+            }
+        }
+        if (closeIndex === -1) {
+            let restText = parseText(text.slice(afterFence));
+            if (restText === null) return null;
+            return [{ type: "text", text: text.slice(0, afterFence) }, ...restText];
+        }
+        let code = text.slice(afterFence, closeIndex);
+        if (code.length > 2 && code.startsWith(" ") && code.endsWith(" ") && code.trim() !== "") {
+            code = code.slice(1, -1);
+        }
+        let restText = parseText(text.slice(closeIndex + fence.length));
         if (restText === null) return null;
-        let thisText: Text[] = [
+        return [
             { type: "text", text: text.slice(0, backtick) },
-            { type: "codeline", text: text.slice(backtick + 1, backtick + backtick2 + 1) }
+            { type: "codeline", text: code },
+            ...restText,
         ];
-        return thisText.concat(restText);
     } else if (min === dollar) {
         let rest = text.slice(dollar + 1);
         let dollar2 = rest.indexOf("$");

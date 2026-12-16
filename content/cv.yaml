@@ -202,7 +202,7 @@ projects:
     slug: "website"
     link: "https://github.com/wh-taylor/wh-taylor.github.io"
     language: "Typescript (React)"
-    tagline: "My personal website."
+    tagline: "My custom portfolio website"
     date: "April 2025"
     bullets:
       - "Built from the ground-up with no pre-existing template."

@@ -65,13 +65,6 @@ test.each([
     expect(listContainer).not.toHaveClass("page-container--static");
     if (path === "/blog") {
       fireEvent.change(screen.getByRole("searchbox", { name: "Search posts" }), { target: { value: "Content" } });
-    } else {
-      const projects = screen.getByRole("heading", { name: "Projects" }).closest("details");
-      expect(projects).not.toBeNull();
-      if (projects) {
-        projects.open = false;
-        fireEvent(projects, new Event("toggle"));
-      }
     }
     setScrollY(420);
     fireEvent.click(screen.getByRole("link", { name: cardLink }));
@@ -86,8 +79,6 @@ test.each([
     expect(listContainer).toHaveClass("page-container--static");
     if (path === "/blog") {
       expect(screen.getByRole("searchbox", { name: "Search posts" })).toHaveValue("Content");
-    } else {
-      expect(screen.getByRole("heading", { name: "Projects" }).closest("details")).not.toHaveAttribute("open");
     }
   } finally {
     router.dispose();

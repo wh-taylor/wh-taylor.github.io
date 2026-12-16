@@ -250,9 +250,12 @@ export function compileMarkdownPreview(markdown: string): JSX.Element | null {
         return node;
     });
     
-    const convertedNodes = truncatedNodes.map(node => 
-        node.type === "h1" ? { ...node, type: "h2" as const } : node
-    );
+    const convertedNodes: Node[] = truncatedNodes.map(node => {
+        if (node.type === "table") {
+            return { type: "subt" as const, input: "text" as const, text: [{ type: "text" as const, text: "<TABLE>" }] };
+        }
+        return node.type === "h1" ? { ...node, type: "h2" as const } : node;
+    });
 
     return compileNodeArray(convertedNodes);
 }

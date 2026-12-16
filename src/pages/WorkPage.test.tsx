@@ -72,7 +72,7 @@ test("renders clickable Work cards only for configured links", () => {
   }
 });
 
-test("opens a section and scrolls it below the sticky header", () => {
+test("scrolls a section it below the sticky header", () => {
   const header = document.createElement("header");
   header.className = "App-header";
   header.getBoundingClientRect = () => ({
@@ -82,14 +82,12 @@ test("opens a section and scrolls it below the sticky header", () => {
   document.body.appendChild(header);
   try {
     render(<MemoryRouter><WorkPage /></MemoryRouter>);
-    const section = document.getElementById("projects") as HTMLDetailsElement;
-    section.open = false;
+    const section = document.getElementById("projects") as HTMLElement;
     section.scrollIntoView = jest.fn();
 
     fireEvent.click(within(screen.getByRole("navigation", { name: "Work sections" }))
       .getByRole("link", { name: "Projects" }));
 
-    expect(section.open).toBe(true);
     expect(section.style.scrollMarginTop).toBe("286px");
     expect(section.scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth", block: "start" });
   } finally {
