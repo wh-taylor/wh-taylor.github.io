@@ -14,7 +14,8 @@ the HTML and PDF CVs continue to list all course names.
 The Home page links to the CV page below the Awards section. The CV page and
 its downloadable PDF use the same `content/cv.yaml` data. The
 page is HTML styled to match the site; the PDF is generated using the LaTeX CV
-layout. Both are rebuilt when the site is built. PDF generation requires
+layout. The optional `profile.website` URL appears in both CV headers. Both are
+rebuilt when the site is built. PDF generation requires
 `pdflatex`, with `fullpage`, `titlesec`, `enumitem`, `hyperref`, `lastpage`,
 `fancyhdr`, and English `babel` installed. Restart the development server after
 editing CV data to regenerate the PDF.

@@ -166,24 +166,6 @@
   min-width: 0;
 }
 
-.cv-featured-card > img {
-  max-width: 100%;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.cv-featured-image {
-  display: block;
-  box-sizing: border-box;
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: 150px;
-  border: 1px solid var(--border-strong);
-  border-radius: 5px;
-  object-fit: contain;
-}
-
 .cv-section > .cv-link {
   margin-bottom: 0;
 }
@@ -306,6 +288,7 @@
 }
 
 .cv-award-card {
+  container-type: inline-size;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
@@ -345,6 +328,14 @@
   border: 1px solid var(--border-strong);
   border-radius: 5px;
   object-fit: contain;
+}
+
+@container (max-width: 396px) {
+  .cv-award-card > img {
+    width: 100% !important;
+    max-width: none;
+    max-height: none !important;
+  }
 }
 
 @media (max-width: 850px) {

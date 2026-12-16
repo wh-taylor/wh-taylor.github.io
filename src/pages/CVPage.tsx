@@ -51,6 +51,9 @@ export function CVPage(): JSX.Element {
           ))}</>} />
           <Row left={<a href={`https://linkedin.com/in/${cv.profile.linkedin}`}>LinkedIn: /in/{cv.profile.linkedin}</a>}
             right={<>GitHub: <a href={`https://github.com/${cv.profile.github}`}>@{cv.profile.github}</a></>} />
+          {cv.profile.website && (
+            <div>Website: <a href={cv.profile.website}>{cv.profile.website.replace(/^https?:\/\//i, "")}</a></div>
+          )}
         </header>
 
         <section>

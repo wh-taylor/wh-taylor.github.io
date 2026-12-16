@@ -167,7 +167,10 @@
   }
 
   .work-card-body--with-image > img {
-    justify-self: center;
+    justify-self: stretch;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
   }
 }
 

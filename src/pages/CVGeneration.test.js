@@ -2,7 +2,7 @@ const { renderCv } = require("../../scripts/generate-cv");
 
 test("separates CV headings and entries into distinct LaTeX paragraphs", () => {
   const cv = {
-    profile: { name: "Example", emails: ["test@example.com"], linkedin: "example", github: "example" },
+    profile: { name: "Example", emails: ["test@example.com"], linkedin: "example", github: "example", website: "https://example.com" },
     education: [{ institution: "School", location: "Town", degree: "Degree", dates: "2025", activities: ["Activity"],
       coursework: { graduate: [{ name: "Example Course", code: "MATH" }] } }],
     skills: {},
@@ -18,6 +18,7 @@ test("separates CV headings and entries into distinct LaTeX paragraphs", () => {
   };
 
   const source = renderCv(cv);
+  expect(source).toContain("\\href{https://example.com}{example.com}");
   expect(source).toContain("\\heading{School}{Town}\n\n\\begin{resumeentry}{Degree}");
   expect(source).toContain("\\textbf{Relevant Coursework:} (\\textit{Graduate}) Example Course");
   expect(source).toContain("\\heading{Institute}{Town}\n\n\\begin{resumeentry}{First role}");
@@ -35,6 +36,7 @@ test("links external project URLs in the generated CV", () => {
     ],
   };
   const source = renderCv(cv);
+  expect(source).not.toContain("Website:");
   expect(source).toContain("\\href{https://example.com/project}{External}");
   expect(source).toContain("\\heading{Internal}{JS}");
 });

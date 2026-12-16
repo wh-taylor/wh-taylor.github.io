@@ -54,14 +54,11 @@ test("shows a coursework preview and links to the full page", () => {
   expect(within(educationHeading).getByText("2025")).toBeVisible();
 });
 
-test("shows images without separate image links on featured cards", () => {
+test("shows no images on featured cards", () => {
   render(<MemoryRouter><HomePage /></MemoryRouter>);
 
-  const researchImage = screen.getByRole("img", { name: "Research photo" });
-  expect(researchImage).toHaveAttribute("src", "/research.png");
-  expect(researchImage.closest("a")).toBeNull();
-  expect(screen.getByRole("img", { name: "Featured Project image" })).toHaveAttribute("src", "/project.png");
-  expect(screen.getByRole("heading", { name: "Imageless Project" }).closest("article")?.querySelector("img")).not.toBeInTheDocument();
+  expect(screen.queryByRole("img", { name: "Research photo" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("img", { name: "Featured Project image" })).not.toBeInTheDocument();
 });
 
 test("places linked work between interests and education", () => {

@@ -4,6 +4,7 @@ export interface CVData {
     emails: string[];
     linkedin: string;
     github: string;
+    website?: string;
   };
   education: Array<{
     institution: string;

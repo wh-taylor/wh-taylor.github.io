@@ -4,7 +4,7 @@ import { CVPage } from "./CVPage";
 
 jest.mock("../generated/siteContent", () => ({
   cv: {
-    profile: { name: "Example Name", emails: ["example@example.com"], linkedin: "example", github: "example" },
+    profile: { name: "Example Name", emails: ["example@example.com"], linkedin: "example", github: "example", website: "https://example.com" },
     education: [{ institution: "Example University", location: "Example City", degree: "Example Degree", dates: "2025", coursework: {
       graduate: [{ name: "Example Course", code: "MATH" }],
     } }],
@@ -24,6 +24,7 @@ test("renders CV data and links to the generated PDF", () => {
   expect(screen.getByRole("link", { name: "DOWNLOAD PDF" })).toHaveAttribute("href", "/generated/cv.pdf");
   expect(screen.getByRole("heading", { name: "Example Name" })).toBeInTheDocument();
   const document = screen.getByRole("article", { name: "Curriculum vitae" });
+  expect(within(document).getByRole("link", { name: "example.com" })).toHaveAttribute("href", "https://example.com");
   expect(within(document).getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent))
     .toEqual(["Education", "Skills", "Awards", "Research", "Experience", "Projects"]);
   expect(within(document).getByText("Notable").tagName).toBe("STRONG");

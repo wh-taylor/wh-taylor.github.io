@@ -112,6 +112,7 @@ function renderCv(cv) {
   const body = [
     `\\block{\\textbf{\\Large ${tex(profile.name)}} & Email: ${profile.emails.map((email) => `\\linkmail{${tex(email)}}`).join(" $\\|$ ")} \\\\}`,
     `\\block{\\href{https://linkedin.com/in/${tex(profile.linkedin)}}{LinkedIn: /in/${tex(profile.linkedin)}} & GitHub: \\href{https://github.com/${tex(profile.github)}}{@${tex(profile.github)}} \\\\}`,
+    ...(profile.website ? [`\\block{Website: \\href{${tex(profile.website)}}{${tex(profile.website.replace(/^https?:\/\//i, ""))}} & \\\\}`] : []),
     "\\section{Education}", education,
     "\\section{Skills}", "\\vspace{5pt}", [
       "\\begin{description}",
