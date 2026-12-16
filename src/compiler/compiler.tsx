@@ -35,7 +35,7 @@ function compileText(text: Text, key: number): JSX.Element | null {
         case "text":
             return <span key={key}>{text.text}</span>
         case "link":
-            return <a key={key} href={text.src}>{text.text.map((t, index) => compileText(t, index))}</a>
+            return <a key={key} className="markdown-link" href={text.src}>{text.text.map((t, index) => compileText(t, index))}</a>
         case "mathline":
             return <span key={key}>{`\\(${text.text}\\)`}</span>
         case "citation": {
@@ -43,6 +43,7 @@ function compileText(text: Text, key: number): JSX.Element | null {
             return (
                 <sup key={key} className="markdown-citation">
                     <a
+                        className="markdown-link"
                         href={`#${targetId}`}
                         onClick={(event) => {
                             event.preventDefault();

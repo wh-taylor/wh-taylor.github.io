@@ -305,6 +305,13 @@ span.bold-italic {
   text-decoration: none;
 }
 
+.markdown-link:hover,
+.markdown-link:focus-visible,
+.markdown-link:hover *,
+.markdown-link:focus-visible * {
+  color: var(--markdown-link-hover);
+}
+
 .markdown-citation a:hover {
   text-decoration: underline;
 }

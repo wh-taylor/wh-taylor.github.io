@@ -52,8 +52,15 @@ test("links numeric citations to numbered bibliography entries", () => {
   render(<>{compileMarkdown(markdown)}</>);
 
   expect(screen.getByRole("link", { name: "[1]" })).toHaveAttribute("href", "#reference-1");
+  expect(screen.getByRole("link", { name: "[1]" })).toHaveClass("markdown-link");
   expect(screen.getByRole("listitem")).toHaveAttribute("id", "reference-1");
   expect(screen.getByRole("listitem")).toHaveTextContent("[1] Example source.");
+});
+
+test("marks Markdown links for hover styling", () => {
+  render(<>{compileMarkdown("Visit [the site](https://example.com).")}</>);
+
+  expect(screen.getByRole("link", { name: "the site" })).toHaveClass("markdown-link");
 });
 
 test("joins wrapped paragraph lines without losing characters or inline formatting", () => {
