@@ -1,6 +1,6 @@
 import React, { JSX } from 'react';
 import { useLocation } from 'react-router';
-import { Outlet } from 'react-router';
+import { Outlet, ScrollRestoration } from 'react-router';
 import { Header } from './Header';
 import './App.css';
 import './Header.css';
@@ -21,6 +21,7 @@ function App(): JSX.Element {
           <Header route={route} />
         </header>
         <Outlet />
+        <ScrollRestoration />
       </div>
     </MathJaxContext>
   );

@@ -1,11 +1,19 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useLocation } from "react-router";
 import { blogPosts } from "../generated/siteContent";
 import { BlogEntry } from "./BlogEntry";
 import "./BlogPage.css";
 
+const savedFilters = new Map<string, { searchQuery: string; selectedTags: Set<string> }>();
+
 export function BlogPage() {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedTags, setSelectedTags] = useState<Set<string>>(new Set());
+  const { key } = useLocation();
+  const [searchQuery, setSearchQuery] = useState(() => savedFilters.get(key)?.searchQuery ?? "");
+  const [selectedTags, setSelectedTags] = useState<Set<string>>(() => savedFilters.get(key)?.selectedTags ?? new Set());
+
+  useEffect(() => {
+    savedFilters.set(key, { searchQuery, selectedTags });
+  }, [key, searchQuery, selectedTags]);
 
   const allTags = useMemo(
     () => Array.from(new Set(blogPosts.flatMap((post) => post.tags))).sort(),

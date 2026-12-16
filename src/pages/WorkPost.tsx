@@ -1,7 +1,8 @@
 import { JSX } from "react";
 import { Button } from "react-bootstrap";
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
 import { compileMarkdown, getFrontmatter } from "../compiler/compiler";
+import { ReturnToListLink } from "../components/ReturnToListLink";
 import { workPosts } from "../generated/siteContent";
 
 export function WorkPost(): JSX.Element {
@@ -12,7 +13,7 @@ export function WorkPost(): JSX.Element {
     return (
       <main className="work-post">
         <h1>Work entry not found</h1>
-        <Link to="/work">Back to Work</Link>
+        <ReturnToListLink to="/work">Back to Work</ReturnToListLink>
       </main>
     );
   }
@@ -21,9 +22,9 @@ export function WorkPost(): JSX.Element {
 
   return (
     <main className="work-post">
-      <Link to="/work">
+      <ReturnToListLink to="/work">
         <Button className="back-button">← WORK</Button>
-      </Link>
+      </ReturnToListLink>
       {frontmatter.tags && (
         <div className="tags">
           {frontmatter.tags.map((tag) => (

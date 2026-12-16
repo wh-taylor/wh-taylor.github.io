@@ -33,7 +33,7 @@ export function BlogEntry({ post, index }: BlogEntryProps): JSX.Element {
           ))}
         </div>
       )}
-      <Link to={`/blog/${post.slug}`}>
+      <Link to={`/blog/${post.slug}`} state={{ fromList: "/blog" }}>
         <Button>READ MORE</Button>
       </Link>
     </article>

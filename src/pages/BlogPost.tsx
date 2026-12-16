@@ -1,7 +1,8 @@
 import { JSX } from "react";
 import { Button } from "react-bootstrap";
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
 import { compileMarkdown, getFrontmatter } from "../compiler/compiler";
+import { ReturnToListLink } from "../components/ReturnToListLink";
 import { blogPosts } from "../generated/siteContent";
 
 export function BlogPost(): JSX.Element {
@@ -12,7 +13,7 @@ export function BlogPost(): JSX.Element {
     return (
       <main className="blog-post">
         <h1>Post not found</h1>
-        <Link to="/blog">Back to Blog</Link>
+        <ReturnToListLink to="/blog">Back to Blog</ReturnToListLink>
       </main>
     );
   }
@@ -21,9 +22,9 @@ export function BlogPost(): JSX.Element {
 
   return (
     <main className="blog-post">
-      <Link to="/blog">
+      <ReturnToListLink to="/blog">
         <Button className="back-button">← BLOG</Button>
-      </Link>
+      </ReturnToListLink>
       {frontmatter.tags && (
         <div className="tags">
           {frontmatter.tags.map((tag) => (

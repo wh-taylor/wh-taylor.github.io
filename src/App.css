@@ -29,6 +29,12 @@ html {
   animation: fadeIn 0.5s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
 }
 
+/* Prevent the entrance animation from shifting restored list positions. */
+.work-page,
+.blog-page {
+  overflow-anchor: none;
+}
+
 .App-body .portrait {
   width: 40%;
   float: right;

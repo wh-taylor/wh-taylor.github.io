@@ -1,8 +1,11 @@
-import { JSX, ReactNode, useRef } from "react";
-import { Link } from "react-router";
+import { JSX, ReactNode, useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router";
 import { ContentSizedImage } from "../components/ContentSizedImage";
 import { cv, cvImages } from "../generated/siteContent";
 import "./WorkPage.css";
+
+type SectionId = "research" | "projects" | "experience";
+const savedSections = new Map<string, Record<SectionId, boolean>>();
 
 interface WorkCardProps {
   title: string;
@@ -46,7 +49,7 @@ function WorkLink({ link, title }: { link: string; title: string }): JSX.Element
     );
   }
 
-  return <Link className={className} to={link} aria-label={label}>READ MORE</Link>;
+  return <Link className={className} to={link} state={{ fromList: "/work" }} aria-label={label}>READ MORE</Link>;
 }
 
 function WorkCard({
@@ -95,6 +98,17 @@ function WorkCard({
 }
 
 export function WorkPage(): JSX.Element {
+  const { key } = useLocation();
+  const [openSections, setOpenSections] = useState<Record<SectionId, boolean>>(
+    () => savedSections.get(key) ?? { research: true, projects: true, experience: true },
+  );
+  useEffect(() => {
+    savedSections.set(key, openSections);
+  }, [key, openSections]);
+
+  const saveSection = (id: SectionId, open: boolean) => {
+    setOpenSections((current) => current[id] === open ? current : { ...current, [id]: open });
+  };
   const sections = [
     { id: "research", label: "Research" },
     { id: "projects", label: "Projects" },
@@ -123,7 +137,7 @@ export function WorkPage(): JSX.Element {
         </div>
       </div>
 
-      <details id="research" className="work-section" open>
+      <details id="research" className="work-section" open={openSections.research} onToggle={(event) => saveSection("research", event.currentTarget.open)}>
         <summary><h2>Research</h2></summary>
         <div className="work-card-list">
           {cv.research.flatMap((group) => group.positions.map((position) => (
@@ -142,7 +156,7 @@ export function WorkPage(): JSX.Element {
         </div>
       </details>
 
-      <details id="projects" className="work-section" open>
+      <details id="projects" className="work-section" open={openSections.projects} onToggle={(event) => saveSection("projects", event.currentTarget.open)}>
         <summary><h2>Projects</h2></summary>
         <div className="work-card-list">
           {cv.projects.map((project) => (
@@ -161,7 +175,7 @@ export function WorkPage(): JSX.Element {
         </div>
       </details>
 
-      <details id="experience" className="work-section" open>
+      <details id="experience" className="work-section" open={openSections.experience} onToggle={(event) => saveSection("experience", event.currentTarget.open)}>
         <summary><h2>Experience</h2></summary>
         <div className="work-card-list">
           {cv.experience.flatMap((group) => group.positions.map((position) => (
