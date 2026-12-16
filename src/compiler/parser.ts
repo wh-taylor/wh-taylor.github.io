@@ -206,7 +206,7 @@ export function parseMarkdown(markdown: string): Node[] | null {
         let j = markdown.slice(i).indexOf(until);
         if (j === -1) return null;
         let iOld = i;
-        i += j + until.length + 1;
+        i += j + until.length;
         let text = markdown.slice(iOld, iOld+j);
         return text;
     };
@@ -363,7 +363,8 @@ export function parseMarkdown(markdown: string): Node[] | null {
         } else if (check(feed, "![")) {
             let altText = finishUntil("]");
             if (altText === null) return null;
-            if (markdown[i-1] !== "(") return null;
+            if (markdown[i] !== "(") return null;
+            i += 1;
             let src = finishUntil(")");
             if (src === null) return null;
             nodes.push({ type: "img", input: "string", text: altText, src });
@@ -373,14 +374,34 @@ export function parseMarkdown(markdown: string): Node[] | null {
             nodes.push({ type: "mathblock", input: "string", text });
         } else if (check(feed, "```")) {
             let lang = finishUntil("\n");
-            i--;
             let text = finishUntil("\n```");
             if (text === null) return null;
             nodes.push({ type: "codeblock", input: "string", lang, text });
         } else if (check(feed, " ")) {
             // skip whitespace
         } else {
-            let text = finishLine();
+            const lines = [currentLine.trim()];
+            i = lineEnd + 1;
+            while (i < markdown.length) {
+                const nextEnd = markdown.indexOf("\n", i);
+                const nextLine = markdown.slice(i, nextEnd);
+                const trimmed = nextLine.trim();
+                if (!trimmed) break;
+
+                const nextCells = splitTableRow(nextLine);
+                const followingEnd = markdown.indexOf("\n", nextEnd + 1);
+                const followingLine = markdown.slice(nextEnd + 1, followingEnd);
+                const nextAlignments = nextCells === null ? null : parseTableAlignmentRow(followingLine);
+                if (
+                    /^(?:#|::|!\[|\$\$|```)/.test(nextLine.trimStart()) ||
+                    parseListMarker(nextLine) !== null ||
+                    (nextCells !== null && nextAlignments !== null && nextCells.length === nextAlignments.length)
+                ) break;
+
+                lines.push(trimmed);
+                i = nextEnd + 1;
+            }
+            let text = parseText(lines.join(" "));
             if (text === null) return null;
             nodes.push({ type: "p", input: "text", text })
         }

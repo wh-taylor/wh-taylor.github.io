@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { compileMarkdown } from "./compiler";
+import { parseMarkdown } from "./parser";
 
 jest.mock("react-syntax-highlighter", () => () => null);
 jest.mock("react-syntax-highlighter/dist/esm/styles/hljs", () => ({
@@ -53,4 +54,75 @@ test("links numeric citations to numbered bibliography entries", () => {
   expect(screen.getByRole("link", { name: "[1]" })).toHaveAttribute("href", "#reference-1");
   expect(screen.getByRole("listitem")).toHaveAttribute("id", "reference-1");
   expect(screen.getByRole("listitem")).toHaveTextContent("[1] Example source.");
+});
+
+test("joins wrapped paragraph lines without losing characters or inline formatting", () => {
+  const markdown = [
+    "Add numeric citations with `[^1]`, then define them under `## References` with",
+    "entries like `[^1]: Author, Title.`. They render as `[1] Author, Title.`.",
+    "Enumerated lists use `1.`, while itemized lists use `-`.",
+    "",
+    "A separate paragraph.",
+  ].join("\n");
+
+  const { container } = render(<>{compileMarkdown(markdown)}</>);
+
+  const paragraphs = container.querySelectorAll("p");
+  expect(paragraphs).toHaveLength(2);
+  expect(paragraphs[0]).toHaveTextContent(
+    "Add numeric citations with [^1], then define them under ## References with entries like [^1]: Author, Title.. They render as [1] Author, Title.. Enumerated lists use 1., while itemized lists use -.",
+  );
+  expect(paragraphs[0].querySelectorAll("code")).toHaveLength(6);
+  expect(paragraphs[1]).toHaveTextContent("A separate paragraph.");
+});
+
+test("ends wrapped paragraphs at subsequent Markdown blocks", () => {
+  const markdown = [
+    "# Heading",
+    "First line",
+    "second line",
+    "## Next heading",
+    "- First item",
+    "- Second item",
+    "A table follows",
+    "| Name | Value |",
+    "| --- | --- |",
+    "| One | Two |",
+  ].join("\n");
+
+  render(<>{compileMarkdown(markdown)}</>);
+
+  expect(screen.getByRole("heading", { name: "Heading" })).toBeInTheDocument();
+  expect(screen.getByText("First line second line").closest("p")).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Next heading" })).toBeInTheDocument();
+  expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  expect(screen.getByText("A table follows").closest("p")).toBeInTheDocument();
+  expect(screen.getByRole("table")).toBeInTheDocument();
+});
+
+test("keeps characters after adjacent image, math, and code blocks", () => {
+  const markdown = [
+    "![Diagram](diagram.png)",
+    "After image.",
+    "$$",
+    "x + y",
+    "$$",
+    "After math.",
+    "```yaml",
+    "name: example",
+    "```",
+    "After code.",
+  ].join("\n");
+
+  const nodes = parseMarkdown(markdown);
+
+  expect(nodes?.map((node) => node.type)).toEqual([
+    "img", "p", "mathblock", "p", "codeblock", "p",
+  ]);
+  expect(nodes?.[0]).toMatchObject({ src: "diagram.png", text: "Diagram" });
+  expect(nodes?.[1]).toMatchObject({ text: [{ type: "text", text: "After image." }] });
+  expect(nodes?.[2]).toMatchObject({ text: "\nx + y\n" });
+  expect(nodes?.[3]).toMatchObject({ text: [{ type: "text", text: "After math." }] });
+  expect(nodes?.[4]).toMatchObject({ lang: "yaml", text: "name: example" });
+  expect(nodes?.[5]).toMatchObject({ text: [{ type: "text", text: "After code." }] });
 });
