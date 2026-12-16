@@ -1,10 +1,13 @@
 import { render, screen, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { CVPage } from "./CVPage";
 
 jest.mock("../generated/siteContent", () => ({
   cv: {
     profile: { name: "Example Name", emails: ["example@example.com"], linkedin: "example", github: "example" },
-    education: [{ institution: "Example University", location: "Example City", degree: "Example Degree", dates: "2025" }],
+    education: [{ institution: "Example University", location: "Example City", degree: "Example Degree", dates: "2025", coursework: {
+      graduate: [{ name: "Example Course", code: "MATH" }],
+    } }],
     skills: { languages: ["Example Language"] },
     awards: [{ title: "Example Award", issuer: "Example University", description: "for *Example Work*", year: "2025" }],
     research: [{ institution: "Example Institute", location: "Example City", positions: [
@@ -16,7 +19,8 @@ jest.mock("../generated/siteContent", () => ({
 }));
 
 test("renders CV data and links to the generated PDF", () => {
-  render(<CVPage />);
+  render(<MemoryRouter><CVPage /></MemoryRouter>);
+  expect(screen.getByRole("link", { name: "← HOME" })).toHaveAttribute("href", "/");
   expect(screen.getByRole("link", { name: "DOWNLOAD PDF" })).toHaveAttribute("href", "/generated/cv.pdf");
   expect(screen.getByRole("heading", { name: "Example Name" })).toBeInTheDocument();
   const document = screen.getByRole("article", { name: "Curriculum vitae" });
@@ -25,4 +29,5 @@ test("renders CV data and links to the generated PDF", () => {
   expect(within(document).getByText("Notable").tagName).toBe("STRONG");
   expect(within(document).getByText("Example Work").tagName).toBe("EM");
   expect(within(document).getByText(/Example Research/)).toHaveTextContent("Example Research (Example advisor)");
+  expect(within(document).getByText(/Relevant Coursework/).closest("li")).toHaveTextContent("Example Course");
 });

@@ -39,7 +39,7 @@ function formatBullet(bullet: string): ReactNode {
 
 function WorkLink({ link, title }: { link: string; title: string }): JSX.Element {
   const label = `Read more about ${title}`;
-  const className = "work-card-button";
+  const className = "read-more";
 
   if (link.startsWith("http://") || link.startsWith("https://")) {
     return (

@@ -1,0 +1,81 @@
+.coursework-page {
+  padding-bottom: 60px;
+}
+
+.coursework-institution {
+  margin-top: 30px;
+}
+
+.coursework-institution > h2 {
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 7px;
+}
+
+.coursework-section {
+  margin-top: 24px;
+}
+
+.coursework-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.coursework-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: 5px;
+  background: var(--surface);
+}
+
+.coursework-list li > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.coursework-code {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.coursework-readings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.coursework-reading {
+  padding: 12px 14px;
+  border: 1px solid var(--border-soft);
+  border-radius: 5px;
+  background: var(--surface);
+}
+
+.coursework-reading h4 {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.coursework-reading p {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 7px 0 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 600px) {
+  .coursework-reading p {
+    flex-direction: column;
+    gap: 2px;
+  }
+}

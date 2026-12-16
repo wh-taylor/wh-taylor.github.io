@@ -14,28 +14,27 @@ education:
     dates: "August 2024 - May 2028"
     coursework:
       graduate:
-        - "Functional Analysis"
-        - "Mathematical Data Science"
-        - "Abstract Algebra"
-        - "Measure Theory"
-        - "Complex Analysis"
-        - "Vector Spaces"
-        - "Real Analysis"
-        - "Numerical Analysis & Optimization"
+        - { name: "Functional Analysis", code: "MATH 806" }
+        - { name: "Mathematical Techniques in Data Science", code: "MATH 637" }
+        - { name: "Algebra I", code: "MATH 650" }
+        - { name: "Measure, Integration and Complex Variables", code: "MATH 602" }
+        - { name: "Vector Spaces", code: "MATH 672" }
+        - { name: "Fundamentals of Real Analysis", code: "MATH 600" }
+        - { name: "Computational Methods for Equation Solving and Function Min", code: "MATH 612" }
       undergraduate:
-        - "Algebraic Geometry"
-        - "Partial Differential Equations"
-        - "Ordinary Differential Equations"
-        - "Linear Algebra"
-        - "Probability Theory"
-        - "Vector Calculus"
-        - "Discrete Mathematics"
-        - "Logic in Programming"
-        - "Automata Theory"
-        - "Algorithms"
-        - "Software Engineering"
-        - "Data Structures"
-        - "Systems Programming"
+        - { name: "Algebraic Geometry (Independent Study)", code: "MATH 466" }
+        - { name: "Introduction to Partial Differential Equations", code: "MATH 535" }
+        - { name: "Ordinary Differential Equations", code: "MATH" }
+        - { name: "Elementary Linear Algebra", code: "MATH" }
+        - { name: "Probability Theory and Simulation Methods", code: "MATH 350" }
+        - { name: "Analytic Geometry and Calculus C", code: "MATH 243" }
+        - { name: "Discrete Mathematics I", code: "MATH 210" }
+        - { name: "Logic in Programming", code: "CISC 304" }
+        - { name: "Automata Theory", code: "CISC 303" }
+        - { name: "Introduction to Algorithms", code: "CISC 320" }
+        - { name: "Introduction to Software Engineering", code: "CISC 275" }
+        - { name: "Data Structures", code: "CISC 220" }
+        - { name: "Introduction to Systems Programming", code: "CISC 210" }
     research_interests:
       - "Computational knot theory"
       - "Functional analysis"

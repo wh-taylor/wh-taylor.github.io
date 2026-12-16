@@ -4,6 +4,7 @@ import { BlogPage } from "./BlogPage";
 import { BlogPost } from "./BlogPost";
 import { WorkPage } from "./WorkPage";
 import { WorkPost } from "./WorkPost";
+import { HomePage } from "./HomePage";
 
 jest.mock("react-syntax-highlighter", () => () => null);
 jest.mock("react-syntax-highlighter/dist/esm/styles/hljs", () => ({
@@ -13,7 +14,12 @@ jest.mock("react-syntax-highlighter/dist/esm/styles/hljs", () => ({
 jest.mock("../generated/siteContent", () => ({
   markdownImages: {},
   cvImages: {},
+  homeMarkdown: "",
   cv: {
+    profile: { name: "Example", emails: [] },
+    education: [{ institution: "Institute", location: "Town", degree: "Degree", dates: "2025" }],
+    skills: {},
+    awards: [],
     research: [{ institution: "Institute", location: "Town", positions: [{
       title: "Work fixture", dates: "2025", bullets: [], link: "/work/example",
     }] }],
@@ -29,6 +35,7 @@ function createRouter(initialEntry: string) {
     path: "/",
     element: <><Outlet /><ScrollRestoration /></>,
     children: [
+      { index: true, element: <HomePage /> },
       { path: "work", element: <WorkPage /> },
       { path: "work/:id", element: <WorkPost /> },
       { path: "blog", element: <BlogPage /> },
@@ -72,6 +79,28 @@ test.each([
     } else {
       expect(screen.getByRole("heading", { name: "Projects" }).closest("details")).not.toHaveAttribute("open");
     }
+  } finally {
+    router.dispose();
+    scrollTo.mockRestore();
+    if (originalScrollY) Object.defineProperty(window, "scrollY", originalScrollY);
+  }
+});
+
+test("returning from featured work restores the Home position", async () => {
+  const originalScrollY = Object.getOwnPropertyDescriptor(window, "scrollY");
+  const setScrollY = (value: number) => Object.defineProperty(window, "scrollY", { configurable: true, value });
+  const scrollTo = jest.spyOn(window, "scrollTo").mockImplementation((x, y) => {
+    if (typeof x === "number") setScrollY(y);
+  });
+  const router = createRouter("/");
+  try {
+    render(<RouterProvider router={router} />);
+    setScrollY(420);
+    fireEvent.click(screen.getByRole("link", { name: "Work fixture" }));
+    await screen.findByRole("heading", { name: "Work detail" });
+    fireEvent.click(screen.getByRole("link", { name: "← HOME" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/"));
+    expect(scrollTo).toHaveBeenLastCalledWith(0, 420);
   } finally {
     router.dispose();
     scrollTo.mockRestore();

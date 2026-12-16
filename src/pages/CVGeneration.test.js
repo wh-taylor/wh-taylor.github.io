@@ -3,7 +3,8 @@ const { renderCv } = require("../../scripts/generate-cv");
 test("separates CV headings and entries into distinct LaTeX paragraphs", () => {
   const cv = {
     profile: { name: "Example", emails: ["test@example.com"], linkedin: "example", github: "example" },
-    education: [{ institution: "School", location: "Town", degree: "Degree", dates: "2025", activities: ["Activity"] }],
+    education: [{ institution: "School", location: "Town", degree: "Degree", dates: "2025", activities: ["Activity"],
+      coursework: { graduate: [{ name: "Example Course", code: "MATH" }] } }],
     skills: {},
     awards: [],
     research: [{
@@ -18,6 +19,7 @@ test("separates CV headings and entries into distinct LaTeX paragraphs", () => {
 
   const source = renderCv(cv);
   expect(source).toContain("\\heading{School}{Town}\n\n\\begin{resumeentry}{Degree}");
+  expect(source).toContain("\\textbf{Relevant Coursework:} (\\textit{Graduate}) Example Course");
   expect(source).toContain("\\heading{Institute}{Town}\n\n\\begin{resumeentry}{First role}");
   expect(source).toContain("\\end{resumeentry}\n\n\\begin{resumeentry}{Second role}");
   expect(source).toContain("\\heading{Project}{Language}\n\n\\begin{resumeentry}{Description}");

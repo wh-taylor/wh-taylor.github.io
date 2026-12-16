@@ -1,5 +1,4 @@
 import { JSX } from "react";
-import { Button } from "react-bootstrap";
 import { Link } from "react-router";
 import { getFrontmatter, compileMarkdownPreview } from "../compiler/compiler";
 import { blogPosts } from "../generated/siteContent";
@@ -33,9 +32,7 @@ export function BlogEntry({ post, index }: BlogEntryProps): JSX.Element {
           ))}
         </div>
       )}
-      <Link to={`/blog/${post.slug}`} state={{ fromList: "/blog" }}>
-        <Button>READ MORE</Button>
-      </Link>
+      <Link className="read-more" to={`/blog/${post.slug}`} state={{ fromList: "/blog" }}>READ MORE</Link>
     </article>
   );
 }

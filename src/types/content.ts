@@ -11,7 +11,7 @@ export interface CVData {
     degree: string;
     gpa?: string;
     dates: string;
-    coursework?: Record<string, string[]>;
+    coursework?: Record<string, Array<{ name: string; code: string }>>;
     research_interests?: string[];
     activities?: string[];
     directed_reading?: Array<{

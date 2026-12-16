@@ -1,8 +1,15 @@
 ## Personal website
 
-The Home page is generated from `content/cv.yaml`. It displays education, skills, and
-awards in the same order as the source file. Research, experience, and projects
-are shown as cards on the Work page.
+The Home page is generated from `content/cv.yaml`. It shows research interests,
+up to three linked research or project entries, education, skills, and awards.
+Featured work follows the source order, with research before projects. Research,
+experience, and projects are shown as cards on the Work page.
+
+The Home page links to a Coursework page with all courses and directed readings.
+Set each course's `name` and `code` under `education[].coursework` in
+`content/cv.yaml`; the existing `MATH` and `CISC` codes are placeholders for
+the full course numbers. The Home page previews the first four courses, while
+the HTML and PDF CVs continue to list all course names.
 
 The Home page links to the CV page below the Awards section. The CV page and
 its downloadable PDF use the same `content/cv.yaml` data. The
@@ -22,12 +29,12 @@ This overwrites the specified file. Normal builds do not modify files outside th
 repository.
 
 Write the Home page's About Me section in `content/main.md`. It is rendered
-immediately below the banner and above Education.
+immediately below the banner and above Research interests.
 
 Work entries may include an optional `link` property pointing to a detail page
 in `content/work/` or an external page. A card displays its `READ MORE` button
-only when a link is configured. Work detail pages return to Work; they are kept
-separate from Blog posts. A local link such as `/work/gsp` uses
+only when a link is configured. Work detail pages return to the page they were
+opened from (Home or Work); they are kept separate from Blog posts. A local link such as `/work/gsp` uses
 `content/work/gsp.md`; external links must use HTTP or HTTPS.
 
 Set an optional `title_link` on a Work entry to link its title to an external

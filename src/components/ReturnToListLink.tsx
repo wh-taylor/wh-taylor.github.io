@@ -1,7 +1,7 @@
 import { JSX, ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
-export function ReturnToListLink({ to, children }: { to: "/work" | "/blog"; children: ReactNode }): JSX.Element {
+export function ReturnToListLink({ to, children, className }: { to: "/" | "/work" | "/blog"; children: ReactNode; className?: string }): JSX.Element {
   const location = useLocation();
   const navigate = useNavigate();
   const state: unknown = location.state;
@@ -11,6 +11,7 @@ export function ReturnToListLink({ to, children }: { to: "/work" | "/blog"; chil
   return (
     <Link
       to={to}
+      className={className}
       onClick={(event) => {
         if (fromList && event.button === 0 && !event.metaKey && !event.altKey && !event.ctrlKey && !event.shiftKey) {
           event.preventDefault();

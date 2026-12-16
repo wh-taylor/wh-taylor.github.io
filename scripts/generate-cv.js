@@ -90,7 +90,7 @@ function renderCv(cv) {
     const details = [];
     if (entry.coursework && Object.keys(entry.coursework).length) {
       details.push(`\\item \\textbf{Relevant Coursework:} ${Object.entries(entry.coursework)
-        .map(([category, courses]) => `(\\textit{${tex(label(category))}}) ${courses.map(tex).join(", ")}`).join(", ")}`);
+        .map(([category, courses]) => `(\\textit{${tex(label(category))}}) ${courses.map((course) => tex(course.name)).join(", ")}`).join(", ")}`);
     }
     if (entry.research_interests?.length) details.push(`\\item \\textbf{Research Interests:} ${entry.research_interests.map(tex).join(", ")}`);
     if (entry.activities?.length) details.push(`\\item \\textbf{Activities:} ${entry.activities.map(tex).join(", ")}`);

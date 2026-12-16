@@ -1,4 +1,5 @@
 import { JSX, ReactNode } from "react";
+import { ReturnToListLink } from "../components/ReturnToListLink";
 import { cv } from "../generated/siteContent";
 import "./CVPage.css";
 
@@ -40,7 +41,8 @@ export function CVPage(): JSX.Element {
   return (
     <main className="resume-page">
       <div className="resume-actions">
-        <a href={`${process.env.PUBLIC_URL}/generated/cv.pdf`} download>DOWNLOAD PDF</a>
+        <ReturnToListLink to="/" className="back-button">← HOME</ReturnToListLink>
+        <a href={`${process.env.PUBLIC_URL}/generated/cv.pdf`} className="back-button" download>DOWNLOAD PDF</a>
       </div>
       <article className="resume-document" aria-label="Curriculum vitae">
         <header className="resume-header">
@@ -61,7 +63,7 @@ export function CVPage(): JSX.Element {
                 <ul>
                   {entry.coursework && <li><strong>Relevant Coursework:</strong>{" "}
                     {Object.entries(entry.coursework).map(([category, courses], i) => (
-                      <span key={category}>{i > 0 && ", "}(<em>{label(category)}</em>) {courses.join(", ")}</span>
+                      <span key={category}>{i > 0 && ", "}(<em>{label(category)}</em>) {courses.map((course) => course.name).join(", ")}</span>
                     ))}
                   </li>}
                   {!!entry.research_interests?.length && <li><strong>Research Interests:</strong> {entry.research_interests.join(", ")}</li>}

@@ -45,6 +45,25 @@ function AwardCard({ award }: { award: typeof cv.awards[number] }): JSX.Element 
 
 export function HomePage(): JSX.Element {
   const universityEmail = cv.profile.emails.find((email) => email.endsWith(".edu"));
+  const researchInterests = Array.from(new Set(cv.education.flatMap((entry) => entry.research_interests ?? [])));
+  const featuredWork = [
+    ...cv.research.flatMap((group) => group.positions.flatMap((position) => {
+      const link = position.link ?? position.title_link;
+      return link ? [{
+        title: position.title,
+        link,
+        bullets: position.bullets,
+      }] : [];
+    })),
+    ...cv.projects.flatMap((project) => {
+      const link = project.link ?? project.title_link;
+      return link ? [{
+        title: project.name,
+        link,
+        bullets: project.bullets,
+      }] : [];
+    }),
+  ].slice(0, 3);
 
   return (
     <main className="App-body cv-page">
@@ -75,6 +94,32 @@ export function HomePage(): JSX.Element {
         </section>
       )}
 
+      {researchInterests.length > 0 && (
+        <section id="research-interests" className="cv-section">
+          <h2>Research interests</h2>
+          <ChipList items={researchInterests} />
+        </section>
+      )}
+
+      <section id="featured-work" className="cv-section">
+        <h2>Work</h2>
+        <div className="cv-featured-work">
+          {featuredWork.map((entry) => (
+            <article className="cv-featured-card" key={`${entry.title}-${entry.link}`}>
+              <h3>
+                {/^https?:\/\//.test(entry.link) ? (
+                  <a href={entry.link} target="_blank" rel="noopener noreferrer">{entry.title}</a>
+                ) : (
+                  <Link to={entry.link} state={{ fromList: "/" }}>{entry.title}</Link>
+                )}
+              </h3>
+              {compileMarkdown(entry.bullets.slice(0, 2).map((bullet) => `- ${bullet}`).join("\n"))}
+            </article>
+          ))}
+        </div>
+        <Link to="/work" className="cv-link">VIEW ALL WORK</Link>
+      </section>
+
       <section id="education" className="cv-section">
         <h2>Education</h2>
         {cv.education.map((entry) => (
@@ -86,43 +131,20 @@ export function HomePage(): JSX.Element {
               {" · "}
               <span className="cv-date">{entry.dates}</span>
             </p>
-            {entry.coursework && (
-              <details>
-                <summary>Coursework</summary>
-                <div className="cv-coursework-groups">
-                  {Object.entries(entry.coursework).map(([level, courses]) => (
-                    <div className="cv-coursework-group" key={level}>
-                      <h4 className="cv-list-label">{formatLabel(level)}</h4>
-                      <ChipList items={courses} />
-                    </div>
-                  ))}
-                </div>
-              </details>
-            )}
-            {entry.research_interests && (
-              <details className="cv-list-block" open>
-                <summary>Research interests</summary>
-                <ChipList items={entry.research_interests} />
-              </details>
+            {entry.coursework && Object.values(entry.coursework).some((courses) => courses.length > 0) && (
+              <div className="cv-list-block">
+                <h4 className="cv-list-label">Coursework</h4>
+                <ChipList items={Object.values(entry.coursework).flat().slice(0, 4).map((course) => course.name)} />
+              </div>
             )}
             {entry.activities && entry.activities.length > 0 && (
-              <details className="cv-list-block" open>
-                <summary>Activities</summary>
+              <div className="cv-list-block">
+                <h4 className="cv-list-label">Activities</h4>
                 <ChipList items={entry.activities} />
-              </details>
+              </div>
             )}
-            {entry.directed_reading && entry.directed_reading.length > 0 && (
-              <details>
-                <summary>Directed readings</summary>
-                <div className="cv-reading-list">
-                  {entry.directed_reading.map((reading) => (
-                    <article className="cv-reading-card" key={reading.title}>
-                      <h4>{reading.title}</h4>
-                      <p><span>{reading.author}</span><span>{reading.term}</span></p>
-                    </article>
-                  ))}
-                </div>
-              </details>
+            {(entry.coursework || entry.directed_reading?.length) && (
+              <Link to="/coursework" state={{ fromList: "/" }} className="cv-coursework-link">VIEW COURSEWORK</Link>
             )}
           </article>
         ))}
@@ -149,7 +171,7 @@ export function HomePage(): JSX.Element {
         </ul>
       </section>
 
-      <Link to="/cv" className="cv-link">VIEW CV</Link>
+      <Link to="/cv" state={{ fromList: "/" }} className="cv-link">VIEW CV</Link>
 
       <footer className="cv-footer">
         <span>Maintained by Hayden Taylor</span>
