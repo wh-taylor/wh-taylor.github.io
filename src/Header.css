@@ -26,19 +26,6 @@
   margin-bottom: 0;
 }
 
-@media (max-width: 850px) {
-  nav {
-    width: 100%;
-    margin-top: 20px;
-    margin-left: 0;
-    order: 2;
-  }
-
-  .App-header-div {
-    flex-wrap: wrap;
-  }
-}
-
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -68,12 +55,6 @@
   margin-left: 40px;
   text-align: left;
   width: 30vw;
-}
-
-@media (max-width: 450px) {
-  .App-header-text {
-    display: none;
-  }
 }
 
 .App-header-text h1 {
@@ -119,17 +100,6 @@ nav {
   justify-content: space-between;
 }
 
-@media (max-width: 400px) {
-  nav {
-    flex-wrap: wrap;
-  }
-
-  nav a {
-    flex: 0 0 50%; /* Two buttons per row */
-    box-sizing: border-box;
-  }
-}
-
 nav a {
   width: 100%;
 }
@@ -166,4 +136,45 @@ nav Button.active::after {
 nav Button.active::after {
   background-color: var(--text-color);
   width: 100%;
+}
+
+@media (max-width: 900px) {
+  .App-header {
+    padding: 10px clamp(8px, 2vw, 20px);
+  }
+
+  .App-logo {
+    height: clamp(30px, 6vw, 48px);
+  }
+
+  .App-header-text {
+    display: none;
+  }
+
+  .App-header nav {
+    flex: 1 1 0;
+    min-width: 0;
+    margin-left: 8px;
+  }
+
+  .App-header nav a {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .App-header nav button {
+    padding: 0 2px;
+    font-size: clamp(0.7rem, 2.4vw, 0.9rem);
+  }
+
+  .App-header-links {
+    flex-shrink: 0;
+    gap: 8px;
+    margin-left: 8px;
+  }
+
+  .App-header-links img {
+    height: clamp(20px, 3vw, 28px);
+    margin-left: 0;
+  }
 }

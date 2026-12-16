@@ -125,6 +125,11 @@
   min-width: 0;
 }
 
+.work-card-body--with-image > a {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .work-card-image {
   display: block;
   box-sizing: border-box;
@@ -141,6 +146,7 @@
 
 .work-card-heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
@@ -206,14 +212,39 @@
   content: "";
 }
 
+@media (max-width: 800px) {
+  .work-card-body--with-image {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .work-card-body--with-image > a {
+    justify-self: center;
+  }
+
+  .work-card:not(.work-card--linked) .work-card-body--with-image {
+    padding-bottom: 22px;
+  }
+}
+
 @media (max-width: 600px) {
   .work-page-heading {
-    gap: 8px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
   }
 
   .work-toc {
-    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px;
     font-size: 0.75rem;
+    white-space: normal;
+  }
+
+  .work-toc a {
+    flex: 1 1 auto;
+    padding: 0 4px;
+    line-height: 44px;
   }
 
   .work-card {
@@ -225,12 +256,11 @@
   }
 
   .work-card-body--with-image {
-    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
 
-  .work-card-image {
-    max-width: min(220px, 100%);
+  .work-card:not(.work-card--linked) .work-card-body--with-image {
+    padding-bottom: 18px;
   }
 
   .work-card-heading {

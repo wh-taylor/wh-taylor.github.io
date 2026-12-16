@@ -265,6 +265,7 @@
 
 .cv-award-card {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 16px;
   padding: 12px 16px;
@@ -278,7 +279,13 @@
 
 .cv-award-content {
   min-width: 0;
-  flex: 1;
+  flex: 1 1 220px;
+}
+
+.cv-award-card > a {
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .cv-award-card strong {
@@ -288,7 +295,8 @@
 
 .cv-award-image {
   display: block;
-  max-width: 220px;
+  box-sizing: border-box;
+  max-width: 100%;
   max-height: 150px;
   width: auto;
   height: auto;
@@ -348,8 +356,4 @@
     flex-direction: column;
   }
 
-  .cv-award-image {
-    align-self: flex-end;
-    max-width: min(220px, 100%);
-  }
 }

@@ -128,6 +128,10 @@ export function WorkPage(): JSX.Element {
                 event.preventDefault();
                 const section = document.getElementById(id);
                 if (section instanceof HTMLDetailsElement) section.open = true;
+                const header = document.querySelector(".App-header");
+                if (section && header) {
+                  section.style.scrollMarginTop = `${Math.max(0, header.getBoundingClientRect().bottom) + 16}px`;
+                }
                 section?.scrollIntoView({ behavior: "smooth", block: "start" });
               }}
             >

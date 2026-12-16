@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { WorkPage } from "./WorkPage";
 
@@ -71,5 +71,30 @@ test("renders configured Work titles, images, and detail links", () => {
   if (experienceCard) {
     expect(within(experienceCard).queryByRole("link", { name: /Read more about/ }))
       .not.toBeInTheDocument();
+  }
+});
+
+test("opens a section and scrolls it below the sticky header", () => {
+  const header = document.createElement("header");
+  header.className = "App-header";
+  header.getBoundingClientRect = () => ({
+    bottom: 270, top: 0, left: 0, right: 320, width: 320, height: 270,
+    x: 0, y: 0, toJSON: () => ({}),
+  });
+  document.body.appendChild(header);
+  try {
+    render(<MemoryRouter><WorkPage /></MemoryRouter>);
+    const section = document.getElementById("projects") as HTMLDetailsElement;
+    section.open = false;
+    section.scrollIntoView = jest.fn();
+
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Work sections" }))
+      .getByRole("link", { name: "Projects" }));
+
+    expect(section.open).toBe(true);
+    expect(section.style.scrollMarginTop).toBe("286px");
+    expect(section.scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth", block: "start" });
+  } finally {
+    header.remove();
   }
 });

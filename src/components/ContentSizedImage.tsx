@@ -30,7 +30,7 @@ export function ContentSizedImage({
       0,
       Math.min(IMAGE_PREVIEW_MAX_HEIGHT, contentMetrics.height - contentMetrics.inset),
     );
-  let previewSize: { width: number; height: number } | null = null;
+  let previewWidth: number | undefined;
 
   if (imageSize) {
     const scale = Math.min(
@@ -38,14 +38,14 @@ export function ContentSizedImage({
       maxWidth / imageSize.width,
       maxImageHeight / imageSize.height,
     );
-    previewSize = {
-      width: imageSize.width * scale,
-      height: imageSize.height * scale,
-    };
+    previewWidth = imageSize.width * scale;
   }
-  const previewStyle = previewSize
-    ? { ...previewSize, maxWidth, maxHeight: maxImageHeight }
-    : { maxWidth, maxHeight: maxImageHeight };
+  const previewStyle = {
+    width: previewWidth,
+    height: "auto",
+    maxWidth: `min(100%, ${maxWidth}px)`,
+    maxHeight: maxImageHeight,
+  };
 
   useLayoutEffect(() => {
     const content = contentRef.current;
