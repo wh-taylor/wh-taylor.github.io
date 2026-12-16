@@ -20,12 +20,12 @@ education:
         - { name: "Measure, Integration and Complex Variables", code: "MATH 602" }
         - { name: "Vector Spaces", code: "MATH 672" }
         - { name: "Fundamentals of Real Analysis", code: "MATH 600" }
-        - { name: "Computational Methods for Equation Solving and Function Min", code: "MATH 612" }
+        - { name: "Computational Methods for Equation Solving and Function Minimization", code: "MATH 612" }
       undergraduate:
         - { name: "Algebraic Geometry (Independent Study)", code: "MATH 466" }
         - { name: "Introduction to Partial Differential Equations", code: "MATH 535" }
-        - { name: "Ordinary Differential Equations", code: "MATH" }
-        - { name: "Elementary Linear Algebra", code: "MATH" }
+        - { name: "Ordinary Differential Equations", code: "MATH 302" }
+        - { name: "Elementary Linear Algebra", code: "MATH 349" }
         - { name: "Probability Theory and Simulation Methods", code: "MATH 350" }
         - { name: "Analytic Geometry and Calculus C", code: "MATH 243" }
         - { name: "Discrete Mathematics I", code: "MATH 210" }

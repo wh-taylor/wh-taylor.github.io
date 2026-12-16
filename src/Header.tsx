@@ -23,7 +23,7 @@ export function Header({ route }: PageProps): JSX.Element {
             <Link to="/">
               <img src={name} className="App-logo-name" alt="Hayden Taylor" />
             </Link>
-            <p>Undergraduate Mathematician and Computer Scientist.</p>
+            <p>Undergraduate Mathematician & Computer Scientist.</p>
           </div>
           <nav>
             <Link to="/">

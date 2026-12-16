@@ -42,6 +42,7 @@
 .coursework-code {
   color: var(--text-muted);
   white-space: nowrap;
+  font-family: monospace;
 }
 
 .coursework-readings {
@@ -52,6 +53,8 @@
 }
 
 .coursework-reading {
+  display: flex;
+  flex-direction: column;
   padding: 12px 14px;
   border: 1px solid var(--border-soft);
   border-radius: 5px;
@@ -68,7 +71,8 @@
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  margin: 7px 0 0;
+  margin: auto 0 0;
+  padding-top: 7px;
   color: var(--text-muted);
   font-size: 0.85rem;
 }

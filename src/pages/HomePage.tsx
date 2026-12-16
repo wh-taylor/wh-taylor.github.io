@@ -18,6 +18,42 @@ function ChipList({ items }: { items: string[] }): JSX.Element {
   );
 }
 
+interface FeaturedWork {
+  title: string;
+  link: string;
+  bullets: string[];
+  image?: string;
+  imageAlt?: string;
+}
+
+function FeaturedWorkCard({ entry }: { entry: FeaturedWork }): JSX.Element {
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  return (
+    <article className="cv-featured-card">
+      <div className="cv-featured-content" ref={contentRef}>
+        <h3>
+          {/^https?:\/\//.test(entry.link) ? (
+            <a href={entry.link} target="_blank" rel="noopener noreferrer">{entry.title}</a>
+          ) : (
+            <Link to={entry.link} state={{ fromList: "/" }}>{entry.title}</Link>
+          )}
+        </h3>
+        {compileMarkdown(entry.bullets.slice(0, 2).map((bullet) => `- ${bullet}`).join("\n"))}
+      </div>
+      {entry.image && (
+        <ContentSizedImage
+          src={cvImages[entry.image]}
+          alt={entry.imageAlt ?? `${entry.title} image`}
+          className="cv-featured-image"
+          contentRef={contentRef}
+          maxWidth={160}
+        />
+      )}
+    </article>
+  );
+}
+
 function AwardCard({ award }: { award: typeof cv.awards[number] }): JSX.Element {
   const contentRef = useRef<HTMLDivElement>(null);
 
@@ -53,6 +89,8 @@ export function HomePage(): JSX.Element {
         title: position.title,
         link,
         bullets: position.bullets,
+        image: position.image,
+        imageAlt: position.image_alt,
       }] : [];
     })),
     ...cv.projects.flatMap((project) => {
@@ -61,6 +99,8 @@ export function HomePage(): JSX.Element {
         title: project.name,
         link,
         bullets: project.bullets,
+        image: project.image,
+        imageAlt: project.image_alt,
       }] : [];
     }),
   ].slice(0, 3);
@@ -105,16 +145,7 @@ export function HomePage(): JSX.Element {
         <h2>Work</h2>
         <div className="cv-featured-work">
           {featuredWork.map((entry) => (
-            <article className="cv-featured-card" key={`${entry.title}-${entry.link}`}>
-              <h3>
-                {/^https?:\/\//.test(entry.link) ? (
-                  <a href={entry.link} target="_blank" rel="noopener noreferrer">{entry.title}</a>
-                ) : (
-                  <Link to={entry.link} state={{ fromList: "/" }}>{entry.title}</Link>
-                )}
-              </h3>
-              {compileMarkdown(entry.bullets.slice(0, 2).map((bullet) => `- ${bullet}`).join("\n"))}
-            </article>
+            <FeaturedWorkCard entry={entry} key={`${entry.title}-${entry.link}`} />
           ))}
         </div>
         <Link to="/work" className="cv-link">VIEW ALL WORK</Link>
@@ -124,12 +155,13 @@ export function HomePage(): JSX.Element {
         <h2>Education</h2>
         {cv.education.map((entry) => (
           <article className="cv-entry" key={entry.institution}>
-            <h3 className="cv-entry-title">{entry.institution}</h3>
+            <div className="cv-entry-heading">
+              <h3 className="cv-entry-title">{entry.institution}</h3>
+              <span className="cv-date">{entry.dates}</span>
+            </div>
             <p className="cv-education-meta">
               {entry.location} · {entry.degree}
               {entry.gpa && ` · GPA: ${entry.gpa}`}
-              {" · "}
-              <span className="cv-date">{entry.dates}</span>
             </p>
             {entry.coursework && Object.values(entry.coursework).some((courses) => courses.length > 0) && (
               <div className="cv-list-block">
