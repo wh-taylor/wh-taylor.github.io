@@ -23,6 +23,8 @@ interface FeaturedWork {
   title: string;
   link: string;
   bullets: string[];
+  date: string;
+  subtitle?: string;
 }
 
 function FeaturedWorkCard({ entry }: { entry: FeaturedWork }): JSX.Element {
@@ -32,7 +34,9 @@ function FeaturedWorkCard({ entry }: { entry: FeaturedWork }): JSX.Element {
     <article className="cv-featured-card card-clickable">
       <div className="cv-featured-content" ref={contentRef}>
         <h3>{entry.title}</h3>
+        {entry.subtitle && <p className="cv-featured-subtitle">{entry.subtitle}</p>}
         {compileMarkdown(entry.bullets.map((bullet) => `- ${bullet}`).join("\n"))}
+        <p className="cv-featured-date">{entry.date}</p>
       </div>
       <CardLink to={entry.link} label={entry.title} fromList="/" />
     </article>
@@ -74,6 +78,8 @@ export function HomePage(): JSX.Element {
         title: position.title,
         link,
         bullets: position.bullets,
+        date: position.dates,
+        subtitle: group.institution,
       }] : [];
     })),
     ...cv.projects.flatMap((project) => {
@@ -82,6 +88,8 @@ export function HomePage(): JSX.Element {
         title: project.name,
         link,
         bullets: project.bullets,
+        date: project.date,
+        subtitle: project.tagline,
       }] : [];
     }),
   ].slice(0, 3);

@@ -22,13 +22,13 @@ jest.mock("../generated/siteContent", () => ({
       activities: ["Example Activity"],
       directed_reading: [{ title: "Example Reading", author: "Example Author", term: "2025" }],
     }],
-    research: [{ positions: [
-      { title: "Featured Research", link: "/work/example", bullets: ["Example research"], image: "research.png", image_alt: "Research photo" },
+    research: [{ institution: "Research Institute", positions: [
+      { title: "Featured Research", link: "/work/example", dates: "January - June 2025", bullets: ["Example research"], image: "research.png", image_alt: "Research photo" },
       { title: "Unlinked Research", bullets: ["Other research"] },
     ] }],
     projects: [
-      { name: "Featured Project", link: "https://example.com/project", bullets: ["Example project"], image: "project.png" },
-      { name: "Imageless Project", link: "/work/imageless", bullets: ["Example project"] },
+      { name: "Featured Project", link: "https://example.com/project", tagline: "Example tagline", date: "December 2026", bullets: ["Example project"], image: "project.png" },
+      { name: "Imageless Project", link: "/work/imageless", date: "2024", bullets: ["Example project"] },
     ],
     skills: {},
     awards: [],
@@ -59,6 +59,20 @@ test("shows no images on featured cards", () => {
 
   expect(screen.queryByRole("img", { name: "Research photo" })).not.toBeInTheDocument();
   expect(screen.queryByRole("img", { name: "Featured Project image" })).not.toBeInTheDocument();
+});
+
+test("shows featured subtitles and dates for research and projects", () => {
+  render(<MemoryRouter><HomePage /></MemoryRouter>);
+
+  const project = screen.getByRole("heading", { name: "Featured Project" }).closest("article")!;
+  expect(within(project).getByText("Example tagline")).toBeVisible();
+  expect(within(project).getByText("December 2026")).toBeVisible();
+  const research = screen.getByRole("heading", { name: "Featured Research" }).closest("article")!;
+  expect(within(research).getByText("Research Institute")).toBeVisible();
+  expect(within(research).getByText("January - June 2025")).toBeVisible();
+  const imageless = screen.getByRole("heading", { name: "Imageless Project" }).closest("article")!;
+  expect(imageless.querySelector(".cv-featured-subtitle")).not.toBeInTheDocument();
+  expect(within(imageless).getByText("2024")).toBeVisible();
 });
 
 test("places linked work between interests and education", () => {
