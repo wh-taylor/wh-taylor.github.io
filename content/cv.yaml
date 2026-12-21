@@ -188,9 +188,19 @@ experience:
           - "Helped struggling students complete and learn from their schoolwork."
 
 projects:
-  - name: "ComboLink"
-    slug: "combolink"
-    link: "https://github.com/wh-taylor/combolink"
+  - name: "Bourbaki (WIP)"
+    slug: "bourbaki"
+    link: "https://github.com/wh-taylor/bourbaki"
+    language: "Rust"
+    tagline: "Declarative proof checking language"
+    date: "December 2026"
+    bullets:
+      - "A declarative proof checking language optimized for ease-of-use by general mathematicians."
+      - "Facilitates the development and verification of proofs by reading as natural language proofs."
+      - "Currently in active development."
+  - name: "Unknotter"
+    slug: "unknotter"
+    link: "https://github.com/wh-taylor/unknotter"
     language: "Python"
     tagline: "Link diagram manipulation library"
     date: "July 2025"
