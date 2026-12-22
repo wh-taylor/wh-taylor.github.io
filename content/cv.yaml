@@ -225,13 +225,5 @@ projects:
     tagline: "AI-powered LaTeX homework generator"
     date: "March 2025"
     bullets:
-      - "A website that generates a customizable homework set given a topic."
+      - "A full-stack TypeScript/React web application that dynamically generates and compiles custom LaTeX problem sets tailored to user-specified math topics."
       - "Created for the University of Delaware HenHacks 2025 hackathon."
-  - name: "MS-Lang"
-    slug: "minds-transpiler"
-    link: "https://github.com/wh-taylor/ms-lang"
-    language: "Python"
-    tagline: "Programming language with BrainF transpiler"
-    date: "March 2022"
-    bullets:
-      - "A language with a transpiler to turn source code into valid BrainF code, a popular esoteric programming language."
